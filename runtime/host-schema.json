@@ -1,0 +1,1967 @@
+{
+  "versionCode": 357200,
+  "modules": {
+    "Access": { "methods": {
+      "signIn": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "signOut": { "args": [] },
+      "status": { "args": [] }
+    } },
+    "AdvertisingId": { "methods": {
+      "fetch": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] }
+    } },
+    "AgeSignals": { "methods": {
+      "get": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "firstAgeGate", "type": "int", "required": true },
+        { "name": "secondAgeGate", "type": "int", "required": true },
+        { "name": "fakeScenario", "type": "string", "required": false }
+      ] },
+      "info": { "args": [] }
+    } },
+    "Announcer": { "methods": {
+      "announce": { "args": [
+        { "name": "text", "type": "string", "required": true },
+        { "name": "polite", "type": "boolean", "required": false }
+      ] }
+    } },
+    "AppIcon": { "methods": {
+      "current": { "args": [] },
+      "set": { "args": [
+        { "name": "id", "type": "string", "required": true },
+        { "name": "req", "type": "int", "required": true }
+      ] }
+    } },
+    "AppReview": { "methods": {
+      "request": { "args": [] }
+    } },
+    "AppShortcuts": { "methods": {
+      "pin": { "args": [
+        { "name": "name", "type": "string", "required": true },
+        { "name": "key", "type": "string", "required": true },
+        { "name": "id", "type": "string", "required": true },
+        { "name": "icon", "type": { "record": [{ "name": "id", "type": "string", "required": false }, { "name": "kind", "type": "string", "required": true }, { "name": "image", "type": "string", "required": false }, { "name": "avatar", "type": "string", "required": false }, { "name": "fallback", "type": "string", "required": false }] }, "required": true }
+      ] },
+      "setAccounts": { "args": [
+        { "name": "key", "type": "string", "required": true },
+        { "name": "accounts", "type": { "list": { "record": [{ "name": "name", "type": "string", "required": true }, { "name": "id", "type": "string", "required": true }, { "name": "avatar", "type": "string", "required": false }, { "name": "fallback", "type": "string", "required": false }] } }, "required": true },
+        { "name": "held", "type": { "list": { "record": [{ "name": "name", "type": "string", "required": true }, { "name": "id", "type": "string", "required": true }, { "name": "avatar", "type": "string", "required": false }, { "name": "fallback", "type": "string", "required": false }] } }, "required": true }
+      ] },
+      "setChannels": { "args": [
+        { "name": "account", "type": "string", "required": true },
+        { "name": "channels", "type": { "list": { "record": [{ "name": "name", "type": "string", "required": true }, { "name": "id", "type": "string", "required": true }, { "name": "url", "type": "string", "required": true }, { "name": "server", "type": "string", "required": false }] } }, "required": true }
+      ] },
+      "launchAccount": { "args": [] }
+    } },
+    "AppState": { "methods": {
+      "exit": { "args": [
+        { "name": "open", "type": "string", "required": false }
+      ] },
+      "hide": { "args": [] },
+      "restart": { "args": [] },
+      "setBackHandler": { "args": [
+        { "name": "enabled", "type": "boolean", "required": true }
+      ] },
+      "setHomeIndicator": { "args": [
+        { "name": "hidden", "type": "boolean", "required": true },
+        { "name": "deferGestures", "type": "boolean", "required": true }
+      ] },
+      "setReduceMotion": { "args": [
+        { "name": "reduce", "type": "boolean", "required": true }
+      ] },
+      "setTheme": { "args": [
+        { "name": "handle", "type": "long", "required": false },
+        { "name": "text", "type": "long", "required": false },
+        { "name": "dark", "type": "boolean", "required": true },
+        { "name": "lightBarIcons", "type": "boolean", "required": false },
+        { "name": "statusBarLight", "type": "boolean", "required": false },
+        { "name": "statusBarHidden", "type": "boolean", "required": false },
+        { "name": "background", "type": "long", "required": false },
+        { "name": "surface", "type": "long", "required": false },
+        { "name": "surfaceHigh", "type": "long", "required": false },
+        { "name": "danger", "type": "long", "required": false },
+        { "name": "border", "type": "long", "required": false },
+        { "name": "pressed", "type": "long", "required": false },
+        { "name": "ripple", "type": "long", "required": false },
+        { "name": "raised", "type": "long", "required": false },
+        { "name": "raisedBorder", "type": "long", "required": false },
+        { "name": "brand", "type": "long", "required": false },
+        { "name": "brandText", "type": "long", "required": false },
+        { "name": "sliderTrack", "type": "long", "required": false },
+        { "name": "textMuted", "type": "long", "required": false },
+        { "name": "scrim", "type": "long", "required": false },
+        { "name": "navScrim", "type": "long", "required": false },
+        { "name": "textDefault", "type": "long", "required": false },
+        { "name": "baseLow", "type": "long", "required": false }
+      ] }
+    } },
+    "BackgroundSync": { "methods": {
+      "cancel": { "args": [] },
+      "finish": { "args": [
+        { "name": "id", "type": "long", "required": true },
+        { "name": "newData", "type": "boolean", "required": false },
+        { "name": "messages", "type": "long", "required": false },
+        { "name": "skipped", "type": "boolean", "required": false }
+      ] },
+      "schedule": { "args": [
+        { "name": "intervalMs", "type": "long", "required": true }
+      ] }
+    } },
+    "BackgroundTask": { "methods": {
+      "begin": { "args": [
+        { "name": "name", "type": "string", "required": true }
+      ] },
+      "end": { "args": [
+        { "name": "id", "type": "long", "required": true }
+      ] },
+      "uploads": { "args": [
+        { "name": "total", "type": "long", "required": true },
+        { "name": "id", "type": "long", "required": true },
+        { "name": "sent", "type": "long", "required": true },
+        { "name": "title", "type": "string", "required": true },
+        { "name": "body", "type": "string", "required": true },
+        { "name": "channel", "type": "string", "required": true }
+      ] }
+    } },
+    "BackgroundUploads": { "methods": {
+      "finish": { "args": [
+        { "name": "id", "type": "long", "required": true }
+      ] },
+      "forget": { "args": [
+        { "name": "key", "type": "string", "required": true }
+      ] },
+      "list": { "args": [] },
+      "start": { "args": [
+        { "name": "key", "type": "string", "required": true },
+        { "name": "id", "type": "int", "required": true },
+        { "name": "url", "type": "string", "required": true },
+        { "name": "headers", "type": { "list": { "pair": ["string", "string"] } }, "required": true },
+        { "name": "file", "type": "string", "required": false },
+        { "name": "contentType", "type": "string", "required": true },
+        { "name": "offset", "type": "long", "required": true }
+      ] }
+    } },
+    "Browser": { "methods": {
+      "clearWebsiteData": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "info": { "args": [] },
+      "open": { "args": [
+        { "name": "id", "type": "int", "required": false },
+        { "name": "url", "type": "string", "required": true },
+        { "name": "inApp", "type": "boolean", "required": true },
+        { "name": "chrome", "type": "boolean", "required": true },
+        { "name": "external", "type": "boolean", "required": true }
+      ] },
+      "openStoreInline": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "url", "type": "string", "required": true },
+        { "name": "appId", "type": "long", "required": false },
+        { "name": "attribution", "type": "string", "required": false }
+      ] },
+      "closeAuthSession": { "args": [] },
+      "openAuthSession": { "args": [
+        { "name": "url", "type": "string", "required": true },
+        { "name": "ephemeral", "type": "boolean", "required": true }
+      ] },
+      "openTracked": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "url", "type": "string", "required": true }
+      ] },
+      "resumeTracked": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] }
+    } },
+    "BugReporter": { "methods": {
+      "watch": { "args": [
+        { "name": "on", "type": "boolean", "required": true }
+      ] },
+      "watchShake": { "args": [
+        { "name": "on", "type": "boolean", "required": true }
+      ] }
+    } },
+    "BundledMusic": { "methods": {
+      "pause": { "args": [
+        { "name": "fadeMs", "type": "int", "required": true }
+      ] },
+      "play": { "args": [
+        { "name": "name", "type": "string", "required": true },
+        { "name": "url", "type": "string", "required": false },
+        { "name": "volume", "type": "double", "required": true },
+        { "name": "fadeMs", "type": "int", "required": true }
+      ] },
+      "stop": { "args": [
+        { "name": "fadeMs", "type": "int", "required": true }
+      ] }
+    } },
+    "ClientSwitch": { "methods": {
+      "get": { "args": [] },
+      "set": { "args": [
+        { "name": "client", "type": "string", "required": true }
+      ] }
+    } },
+    "Clipboard": { "methods": {
+      "getString": { "args": [] },
+      "setItem": { "args": [
+        { "name": "text", "type": "string", "required": true },
+        { "name": "type", "type": "string", "required": true }
+      ] },
+      "setString": { "args": [] }
+    } },
+    "Contacts": { "methods": {
+      "permission": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "prompt", "type": "boolean", "required": true }
+      ] },
+      "read": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "phone", "type": "string", "required": true },
+        { "name": "prompt", "type": "boolean", "required": true }
+      ] },
+      "status": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] }
+    } },
+    "CrashReports": { "methods": {
+      "keepLogs": { "args": [] },
+      "noteFeature": { "args": [
+        { "name": "feature", "type": "string", "required": true }
+      ] },
+      "setConsent": { "args": [
+        { "name": "granted", "type": "boolean", "required": true }
+      ] },
+      "reportStall": { "args": [
+        { "name": "breadcrumbs", "type": { "list": "string" }, "required": true },
+        { "name": "site", "type": "string", "required": true },
+        { "name": "sites", "type": { "list": "string" }, "required": true },
+        { "name": "stages", "type": { "list": "string" }, "required": true },
+        { "name": "flushPasses", "type": "long", "required": true },
+        { "name": "turnMs", "type": "long", "required": true },
+        { "name": "trigger", "type": "string", "required": true }
+      ] },
+      "clearUser": { "args": [] },
+      "setUser": { "args": [
+        { "name": "id", "type": "string", "required": true },
+        { "name": "staff", "type": "boolean", "required": true },
+        { "name": "email", "type": "string", "required": false },
+        { "name": "username", "type": "string", "required": true }
+      ] }
+    } },
+    "Crypto": { "methods": {
+      "decrypt": { "args": [
+        { "name": "key", "type": "int", "required": true },
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "dropKey": { "args": [
+        { "name": "key", "type": "int", "required": true }
+      ] },
+      "generateKey": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] }
+    } },
+    "Data": { "methods": {
+      "read": { "args": [
+        { "name": "name", "type": "string", "required": true },
+        { "name": "decode", "type": "string", "required": false }
+      ] },
+      "installLanguage": { "args": [
+        { "name": "locale", "type": "string", "required": true }
+      ] }
+    } },
+    "Database": { "methods": {
+      "open": { "args": [
+        { "name": "name", "type": "string", "required": true },
+        { "name": "tables", "type": { "list": "string" }, "required": true },
+        { "name": "layout", "type": { "record": [{ "name": "version", "type": "int", "required": true }, { "name": "rowid", "type": { "list": "string" }, "required": true }, { "name": "pageSize", "type": "int", "required": true }, { "name": "dependentMeta", "type": { "map": { "list": "string" } }, "required": true }] }, "required": false }
+      ] },
+      "get": { "args": [
+        { "name": "handle", "type": "int", "required": true },
+        { "name": "table", "type": "string", "required": true },
+        { "name": "key", "type": "string", "required": true }
+      ] },
+      "scan": { "args": [
+        { "name": "handle", "type": "int", "required": true },
+        { "name": "table", "type": "string", "required": true },
+        { "name": "prefix", "type": "string", "required": true },
+        { "name": "keysOnly", "type": "boolean", "required": true },
+        { "name": "limit", "type": "int", "required": false },
+        { "name": "after", "type": "string", "required": false }
+      ] },
+      "write": { "args": [
+        { "name": "handle", "type": "int", "required": true }
+      ] },
+      "clear": { "args": [
+        { "name": "tables", "type": { "list": "string" }, "required": true },
+        { "name": "handle", "type": "int", "required": true }
+      ] },
+      "usage": { "args": [
+        { "name": "tables", "type": { "list": "string" }, "required": false },
+        { "name": "handle", "type": "int", "required": true }
+      ] },
+      "compact": { "args": [
+        { "name": "handle", "type": "int", "required": true }
+      ] },
+      "optimize": { "args": [
+        { "name": "handle", "type": "int", "required": true }
+      ] },
+      "close": { "args": [
+        { "name": "handle", "type": "int", "required": true }
+      ] },
+      "destroy": { "args": [
+        { "name": "name", "type": "string", "required": true }
+      ] },
+      "list": { "args": [] },
+      "getMany": { "args": [
+        { "name": "handle", "type": "int", "required": true },
+        { "name": "table", "type": "string", "required": true },
+        { "name": "keys", "type": { "list": "string" }, "required": true }
+      ] },
+      "openReadOnly": { "args": [
+        { "name": "name", "type": "string", "required": true }
+      ] }
+    } },
+    "DebugLogs": { "methods": {
+      "read": { "args": [
+        { "name": "maxBytes", "type": "int", "required": true }
+      ] }
+    } },
+    "DeviceInfo": { "methods": {
+      "constants": { "args": [] },
+      "setTextZoom": { "args": [
+        { "name": "zoom", "type": "double", "required": true }
+      ] }
+    } },
+    "DeviceSilentMode": { "methods": {
+      "start": { "args": [] },
+      "stop": { "args": [] }
+    } },
+    "Diagnostics": { "methods": {
+      "clearImageCache": { "args": [
+        { "name": "pool", "type": "string", "required": false }
+      ] },
+      "resetFrames": { "args": [] },
+      "resetImageBudgets": { "args": [] },
+      "setFpsMonitor": { "args": [
+        { "name": "on", "type": "boolean", "required": true }
+      ] },
+      "setFrameTiming": { "args": [
+        { "name": "on", "type": "boolean", "required": true }
+      ] },
+      "setImageBudget": { "args": [
+        { "name": "bytes", "type": "long", "required": true },
+        { "name": "pool", "type": "string", "required": true }
+      ] },
+      "snapshot": { "args": [
+        { "name": "chatList", "type": "boolean", "required": false },
+        { "name": "touch", "type": "boolean", "required": false }
+      ] }
+    } },
+    "DiscordVariants": { "methods": {
+      "current": { "args": [] },
+      "installed": { "args": [
+        { "name": "variants", "type": { "list": "string" }, "required": true }
+      ] },
+      "launch": { "args": [
+        { "name": "variant", "type": "string", "required": true }
+      ] }
+    } },
+    "FrameTrace": { "methods": {
+      "commit": { "args": [
+        { "name": "name", "type": "string", "required": true },
+        { "name": "ops", "type": "int", "required": true },
+        { "name": "guestMs", "type": "double", "required": true },
+        { "name": "drawMs", "type": "double", "required": true }
+      ] }
+    } },
+    "GooglePlayBilling": { "methods": {
+      "country": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "loadPurchases": { "args": [] },
+      "open": { "args": [
+        { "name": "packages", "type": { "list": "string" }, "required": true }
+      ] },
+      "products": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "kind", "type": "string", "required": true },
+        { "name": "productIds", "type": { "list": "string" }, "required": true }
+      ] },
+      "purchase": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "kind", "type": "string", "required": true },
+        { "name": "offerId", "type": "string", "required": false },
+        { "name": "purchaseToken", "type": "string", "required": false },
+        { "name": "productId", "type": "string", "required": true },
+        { "name": "accountId", "type": "string", "required": true },
+        { "name": "oldProductId", "type": "string", "required": false }
+      ] },
+      "setFake": { "args": [
+        { "name": "scenario", "type": "string", "required": false }
+      ] },
+      "close": { "args": [] }
+    } },
+    "Haptics": { "methods": {
+      "pattern": { "args": [
+        { "name": "events", "type": { "list": { "record": [{ "name": "type", "type": "string", "required": false }, { "name": "time", "type": "int", "required": true }, { "name": "intensity", "type": "double", "required": true }, { "name": "sharpness", "type": "double", "required": true }, { "name": "duration", "type": "int", "required": false }] } }, "required": true }
+      ] },
+      "perform": { "args": [
+        { "name": "type", "type": "string", "required": true }
+      ] }
+    } },
+    "ImageLoads": { "methods": {
+      "retry": { "args": [] },
+      "schedule": { "args": [] },
+      "fetch": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "uri", "type": "string", "required": true },
+        { "name": "pool", "type": "string", "required": false }
+      ] },
+      "decode": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "uri", "type": "string", "required": true },
+        { "name": "pool", "type": "string", "required": false }
+      ] },
+      "load": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "uri", "type": "string", "required": true },
+        { "name": "pool", "type": "string", "required": false },
+        { "name": "priority", "type": "string", "required": false }
+      ] },
+      "cancel": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "evict": { "args": [
+        { "name": "uris", "type": { "list": "string" }, "required": true }
+      ] },
+      "pin": { "args": [
+        { "name": "uris", "type": { "list": "string" }, "required": true }
+      ] },
+      "pinStats": { "args": [] }
+    } },
+    "Images": { "methods": {
+      "crop": { "args": [
+        { "name": "handle", "type": "string", "required": true },
+        { "name": "id", "type": "int", "required": true },
+        { "name": "size", "type": { "list": "double" }, "required": false },
+        { "name": "center", "type": { "list": "double" }, "required": false },
+        { "name": "crop", "type": { "list": "double" }, "required": false },
+        { "name": "rotation", "type": "double", "required": false },
+        { "name": "format", "type": "string", "required": false },
+        { "name": "output", "type": { "list": "int" }, "required": false }
+      ] },
+      "markup": { "args": [
+        { "name": "handle", "type": "string", "required": true },
+        { "name": "id", "type": "int", "required": true },
+        { "name": "size", "type": { "list": "int" }, "required": false },
+        { "name": "ops", "type": { "list": { "record": [{ "name": "stroke", "type": { "list": "double" }, "required": false }, { "name": "closed", "type": "boolean", "required": false }, { "name": "width", "type": "double", "required": false }, { "name": "color", "type": "long", "required": false }, { "name": "fill", "type": { "list": "double" }, "required": false }, { "name": "pixelate", "type": { "list": "double" }, "required": false }, { "name": "block", "type": "int", "required": false }] } }, "required": false }
+      ] },
+      "pixels": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "uri", "type": "string", "required": true },
+        { "name": "pool", "type": "string", "required": false },
+        { "name": "maxPx", "type": "int", "required": false }
+      ] },
+      "videoSize": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "uri", "type": "string", "required": true }
+      ] },
+      "size": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "uri", "type": "string", "required": true },
+        { "name": "pool", "type": "string", "required": false }
+      ] }
+    } },
+    "KeyCommands": { "methods": {
+      "set": { "args": [
+        { "name": "commands", "type": { "list": { "record": [{ "name": "name", "type": "string", "required": true }, { "name": "input", "type": "string", "required": true }, { "name": "modifiers", "type": { "list": "string" }, "required": true }, { "name": "title", "type": "string", "required": false }] } }, "required": true }
+      ] }
+    } },
+    "Keyboard": { "methods": {
+      "dismiss": { "args": [
+        { "name": "afterFrame", "type": "boolean", "required": false }
+      ] }
+    } },
+    "Linking": { "methods": {
+      "openAccessibilitySettings": { "args": [] },
+      "openSettings": { "args": [] },
+      "openURL": { "args": [
+        { "name": "url", "type": "string", "required": true }
+      ] },
+      "openNotificationSettings": { "args": [] }
+    } },
+    "Media": { "methods": {
+      "save": { "args": [
+        { "name": "name", "type": "string", "required": false },
+        { "name": "id", "type": "int", "required": true },
+        { "name": "url", "type": "string", "required": true },
+        { "name": "contentType", "type": "string", "required": false }
+      ] }
+    } },
+    "MediaPicker": { "methods": {
+      "capture": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "save", "type": "boolean", "required": false }
+      ] },
+      "library": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "max", "type": "int", "required": false },
+        { "name": "extensions", "type": { "list": "string" }, "required": false },
+        { "name": "lazy", "type": "boolean", "required": false }
+      ] },
+      "manageLimited": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "max", "type": "int", "required": false },
+        { "name": "extensions", "type": { "list": "string" }, "required": false },
+        { "name": "lazy", "type": "boolean", "required": false }
+      ] },
+      "pick": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "kind", "type": "string", "required": false },
+        { "name": "max", "type": "int", "required": false },
+        { "name": "extensions", "type": { "list": "string" }, "required": false },
+        { "name": "selected", "type": { "list": "string" }, "required": false },
+        { "name": "types", "type": { "list": "string" }, "required": false },
+        { "name": "ask", "type": "boolean", "required": false }
+      ] },
+      "read": { "args": [
+        { "name": "handle", "type": "string", "required": true },
+        { "name": "id", "type": "int", "required": true },
+        { "name": "maxBytes", "type": "long", "required": false },
+        { "name": "digest", "type": "string", "required": false }
+      ] },
+      "release": { "args": [
+        { "name": "handles", "type": { "list": "string" }, "required": false }
+      ] },
+      "watch": { "args": [
+        { "name": "on", "type": "boolean", "required": false }
+      ] },
+      "describe": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "handles", "type": { "list": "string" }, "required": false }
+      ] },
+      "cancelExport": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "export": { "args": [
+        { "name": "handle", "type": "string", "required": true },
+        { "name": "id", "type": "int", "required": true }
+      ] }
+    } },
+    "MediaTranscoder": { "methods": {
+      "cancel": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "capabilities": { "args": [] },
+      "removeTempFile": { "args": [
+        { "name": "path", "type": "string", "required": true }
+      ] },
+      "tempFiles": { "args": [] },
+      "videoEncodingSupport": { "args": [
+        { "name": "config", "type": { "record": [{ "name": "width", "type": "int", "required": true }, { "name": "height", "type": "int", "required": true }, { "name": "frame_rate", "type": "double", "required": true }, { "name": "rotation_degrees", "type": "int", "required": true }, { "name": "quality", "type": "string", "required": true }, { "name": "bitrate", "type": "long", "required": true }, { "name": "key_frame_interval_seconds", "type": "int", "required": true }, { "name": "create_hdr", "type": "boolean", "required": true }, { "name": "use_transcoded_video_for_mov_sources", "type": "boolean", "required": true }, { "name": "transmux_live_photos", "type": "boolean", "required": true }, { "name": "progress_update_granularity", "type": "int", "required": true }] }, "required": true }
+      ] },
+      "decodeImage": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "contentType", "type": "string", "required": true },
+        { "name": "want_alpha", "type": "boolean", "required": false }
+      ] },
+      "encodeImage": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "width", "type": "int", "required": true },
+        { "name": "height", "type": "int", "required": true },
+        { "name": "quality", "type": "double", "required": true },
+        { "name": "encoder", "type": "string", "required": false }
+      ] },
+      "probeVideo": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "file", "type": "string", "required": true },
+        { "name": "contentType", "type": "string", "required": true }
+      ] },
+      "transcodeVideo": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "file", "type": "string", "required": true },
+        { "name": "contentType", "type": "string", "required": true },
+        { "name": "config", "type": { "record": [{ "name": "width", "type": "int", "required": true }, { "name": "height", "type": "int", "required": true }, { "name": "frame_rate", "type": "double", "required": true }, { "name": "rotation_degrees", "type": "int", "required": true }, { "name": "quality", "type": "string", "required": true }, { "name": "bitrate", "type": "long", "required": true }, { "name": "key_frame_interval_seconds", "type": "int", "required": true }, { "name": "create_hdr", "type": "boolean", "required": true }, { "name": "use_transcoded_video_for_mov_sources", "type": "boolean", "required": true }, { "name": "transmux_live_photos", "type": "boolean", "required": true }, { "name": "progress_update_granularity", "type": "int", "required": true }] }, "required": true },
+        { "name": "metadata", "type": { "record": [{ "name": "width", "type": "double", "required": true }, { "name": "height", "type": "double", "required": true }, { "name": "duration_ms", "type": "long", "required": true }, { "name": "bit_rate", "type": "double", "required": true }, { "name": "format", "type": "string", "required": false }, { "name": "frame_rate", "type": "double", "required": true }, { "name": "is_hdr", "type": "boolean", "required": true }, { "name": "rotation_degrees", "type": "int", "required": true }] }, "required": true }
+      ] },
+      "rewriteOriginal": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "file", "type": "string", "required": true },
+        { "name": "contentType", "type": "string", "required": true },
+        { "name": "pass", "type": "string", "required": true }
+      ] },
+      "mediaOrigin": { "args": [
+        { "name": "file", "type": "string", "required": true }
+      ] },
+      "imageQuality": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "originalSize", "type": "long", "required": true }
+      ] }
+    } },
+    "Networking": { "methods": {
+      "cancel": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "request": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "method", "type": "string", "required": true },
+        { "name": "url", "type": "string", "required": true },
+        { "name": "headers", "type": { "list": { "pair": ["string", "string"] } }, "required": true },
+        { "name": "responseHeaders", "type": { "list": "string" }, "required": false },
+        { "name": "redirects", "type": "boolean", "required": false },
+        { "name": "access", "type": "boolean", "required": false }
+      ] },
+      "upload": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "method", "type": "string", "required": true },
+        { "name": "url", "type": "string", "required": true },
+        { "name": "headers", "type": { "list": { "pair": ["string", "string"] } }, "required": true },
+        { "name": "responseHeaders", "type": { "list": "string" }, "required": false },
+        { "name": "file", "type": "string", "required": true },
+        { "name": "contentType", "type": "string", "required": false },
+        { "name": "offset", "type": "long", "required": false }
+      ] }
+    } },
+    "Orientation": { "methods": {
+      "info": { "args": [] },
+      "lock": { "args": [
+        { "name": "to", "type": "string", "required": true },
+        { "name": "afterRotation", "type": "boolean", "required": false }
+      ] }
+    } },
+    "Passkeys": { "methods": {
+      "cancel": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "create": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "options", "type": "string", "required": true },
+        { "name": "authenticator", "type": "string", "required": false }
+      ] },
+      "get": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "options", "type": "string", "required": true },
+        { "name": "authenticator", "type": "string", "required": false }
+      ] }
+    } },
+    "Perf": { "methods": {
+      "collectStorageDiagnostics": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "drainFrames": { "args": [] },
+      "lastExit": { "args": [] },
+      "mark": { "args": [
+        { "name": "name", "type": "string", "required": true }
+      ] },
+      "marks": { "args": [] },
+      "measureCaches": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "processStats": { "args": [] },
+      "ackCrashReports": { "args": [
+        { "name": "ids", "type": { "list": "string" }, "required": true }
+      ] },
+      "launchSettled": { "args": [] },
+      "crashReports": { "args": [] }
+    } },
+    "Push": { "methods": {
+      "accounts": { "args": [
+        { "name": "signedIn", "type": "string", "required": false },
+        { "name": "accounts", "type": { "list": { "record": [{ "name": "id", "type": "string", "required": true }, { "name": "tag", "type": "string", "required": true }] } }, "required": true },
+        { "name": "linkKey", "type": "string", "required": true }
+      ] },
+      "appendReply": { "args": [
+        { "name": "text", "type": "string", "required": true },
+        { "name": "tag", "type": "string", "required": true },
+        { "name": "messageId", "type": "string", "required": true },
+        { "name": "timestampMs", "type": "long", "required": true }
+      ] },
+      "badge": { "args": [
+        { "name": "count", "type": "int", "required": true }
+      ] },
+      "cancel": { "args": [
+        { "name": "tag", "type": "string", "required": true }
+      ] },
+      "cancelLocal": { "args": [
+        { "name": "match", "type": { "record": [{ "name": "type", "type": "string", "required": false }, { "name": "channelId", "type": "string", "required": false }, { "name": "messageId", "type": "string", "required": false }, { "name": "guildId", "type": "string", "required": false }] }, "required": true }
+      ] },
+      "channelImportances": { "args": [] },
+      "channelStates": { "args": [] },
+      "channels": { "args": [
+        { "name": "locale", "type": "string", "required": true },
+        { "name": "channels", "type": { "list": { "record": [{ "name": "name", "type": "string", "required": true }, { "name": "id", "type": "string", "required": true }, { "name": "groupId", "type": "string", "required": true }, { "name": "importance", "type": "int", "required": true }, { "name": "badge", "type": "boolean", "required": true }, { "name": "vibrate", "type": "boolean", "required": true }, { "name": "lights", "type": "boolean", "required": true }, { "name": "lightColor", "type": "long", "required": true }, { "name": "ringtone", "type": { "record": [{ "name": "contentType", "type": "string", "required": true }, { "name": "channelId", "type": "string", "required": true }, { "name": "variant", "type": "string", "required": true }, { "name": "resource", "type": "string", "required": true }, { "name": "usage", "type": "string", "required": true }, { "name": "vibrationPattern", "type": { "list": "long" }, "required": true }] }, "required": false }] } }, "required": true },
+        { "name": "groups", "type": { "list": { "record": [{ "name": "name", "type": "string", "required": true }, { "name": "id", "type": "string", "required": true }] } }, "required": true },
+        { "name": "mappings", "type": { "list": { "record": [{ "name": "channel", "type": "string", "required": true }, { "name": "importance", "type": "int", "required": true }, { "name": "notif_type", "type": "int", "required": true }] } }, "required": true },
+        { "name": "strings", "type": { "record": [{ "name": "mute", "type": "string", "required": true }, { "name": "incomingCall", "type": "string", "required": true }, { "name": "reply", "type": "string", "required": true }, { "name": "replySend", "type": "string", "required": true }, { "name": "replyPlaceholder", "type": "string", "required": true }, { "name": "markRead", "type": "string", "required": true }, { "name": "joinCall", "type": "string", "required": true }, { "name": "decline", "type": "string", "required": true }, { "name": "me", "type": "string", "required": true }] }, "required": true }
+      ] },
+      "dismiss": { "args": [
+        { "name": "os_channel_id", "type": "string", "required": false },
+        { "name": "dismissal", "type": "string", "required": true },
+        { "name": "tags", "type": { "list": "string" }, "required": false },
+        { "name": "keep_newer_than", "type": "string", "required": false },
+        { "name": "tag_prefixes", "type": { "list": "string" }, "required": false },
+        { "name": "missed_call_text", "type": "string", "required": false },
+        { "name": "fallback_os_channel_id", "type": "string", "required": false }
+      ] },
+      "finish": { "args": [
+        { "name": "action", "type": "long", "required": true }
+      ] },
+      "incomingRingtone": { "args": [
+        { "name": "contentType", "type": "string", "required": true },
+        { "name": "channelId", "type": "string", "required": true },
+        { "name": "variant", "type": "string", "required": true },
+        { "name": "resource", "type": "string", "required": true },
+        { "name": "usage", "type": "string", "required": true },
+        { "name": "vibrationPattern", "type": { "list": "long" }, "required": true }
+      ] },
+      "openChannelSettings": { "args": [
+        { "name": "channelId", "type": "string", "required": true }
+      ] },
+      "permission": { "args": [] },
+      "requestProvisional": { "args": [] },
+      "requestToken": { "args": [] },
+      "reset": { "args": [
+        { "name": "keepToken", "type": "boolean", "required": true }
+      ] },
+      "schedule": { "args": [
+        { "name": "title", "type": "string", "required": true },
+        { "name": "body", "type": "string", "required": true },
+        { "name": "local_tap", "type": { "record": [{ "name": "type", "type": "string", "required": false }, { "name": "channelId", "type": "string", "required": false }, { "name": "messageId", "type": "string", "required": false }, { "name": "guildId", "type": "string", "required": false }] }, "required": true },
+        { "name": "fire_at_ms", "type": "long", "required": true }
+      ] },
+      "scheduledLocal": { "args": [] },
+      "show": { "args": [
+        { "name": "notification", "type": { "record": [{ "name": "reason", "type": "string", "required": false }, { "name": "title", "type": "string", "required": true }, { "name": "color", "type": "long", "required": true }, { "name": "body", "type": "string", "required": true }, { "name": "tag", "type": "string", "required": true }, { "name": "actions", "type": { "list": { "record": [{ "name": "kind", "type": "string", "required": true }, { "name": "color", "type": "long", "required": false }, { "name": "label", "type": "string", "required": true }, { "name": "channel_id", "type": "string", "required": true }, { "name": "guild_id", "type": "string", "required": false }, { "name": "message_id", "type": "string", "required": false }, { "name": "input_label", "type": "string", "required": false }, { "name": "minutes", "type": "int", "required": false }, { "name": "min_messages", "type": "int", "required": false }] } }, "required": true }, { "name": "importance", "type": "int", "required": true }, { "name": "message_id", "type": "string", "required": false }, { "name": "group_key", "type": "string", "required": true }, { "name": "os_channel", "type": "string", "required": true }, { "name": "os_channel_id", "type": "string", "required": true }, { "name": "style", "type": "string", "required": true }, { "name": "category", "type": "string", "required": true }, { "name": "small_icon", "type": "string", "required": true }, { "name": "messaging_style", "type": "boolean", "required": true }, { "name": "conversation_title", "type": "string", "required": false }, { "name": "group_conversation", "type": "boolean", "required": true }, { "name": "conversation_key", "type": "string", "required": false }, { "name": "sender", "type": { "record": [{ "name": "name", "type": "string", "required": true }, { "name": "key", "type": "string", "required": true }, { "name": "icon_url", "type": "string", "required": false }, { "name": "important", "type": "boolean", "required": true }] }, "required": false }, { "name": "sender_is_me", "type": "boolean", "required": true }, { "name": "large_icon_url", "type": "string", "required": false }, { "name": "large_icon_round", "type": "boolean", "required": true }, { "name": "default_group_icon", "type": "int", "required": false }, { "name": "communication_icon_url", "type": "string", "required": false }, { "name": "body_emoji", "type": { "list": { "record": [{ "name": "id", "type": "string", "required": true }, { "name": "url", "type": "string", "required": true }, { "name": "start", "type": "long", "required": true }, { "name": "len", "type": "long", "required": true }, { "name": "position", "type": "long", "required": true }, { "name": "length", "type": "long", "required": true }] } }, "required": true }, { "name": "sender_display_name", "type": "string", "required": false }, { "name": "group_name", "type": "string", "required": false }, { "name": "image_url", "type": "string", "required": false }, { "name": "image_attachment", "type": "boolean", "required": true }, { "name": "big_text", "type": "boolean", "required": true }, { "name": "target", "type": { "record": [{ "name": "channel_id", "type": "string", "required": false }, { "name": "guild_id", "type": "string", "required": false }, { "name": "message_id", "type": "string", "required": false }] }, "required": true }, { "name": "deep_link", "type": "string", "required": false }, { "name": "timestamp_ms", "type": "long", "required": false }, { "name": "ringing", "type": "boolean", "required": true }, { "name": "receiving_user_id", "type": "string", "required": false }, { "name": "account_label", "type": "string", "required": false }, { "name": "self_name", "type": "string", "required": false }, { "name": "missed_call", "type": { "record": [{ "name": "text", "type": "string", "required": true }, { "name": "title", "type": "string", "required": true }] }, "required": false }, { "name": "incoming_call", "type": { "record": [{ "name": "channel_id", "type": "string", "required": true }, { "name": "guild_id", "type": "string", "required": false }, { "name": "caller_id", "type": "string", "required": false }, { "name": "caller_name", "type": "string", "required": true }, { "name": "avatar_url", "type": "string", "required": false }, { "name": "channel_name", "type": "string", "required": false }] }, "required": false }, { "name": "local_tap", "type": { "record": [{ "name": "type", "type": "string", "required": false }, { "name": "channelId", "type": "string", "required": false }, { "name": "messageId", "type": "string", "required": false }, { "name": "guildId", "type": "string", "required": false }] }, "required": false }, { "name": "alert_once", "type": "boolean", "required": true }, { "name": "tracking", "type": { "map": "string" }, "required": false }, { "name": "image_cache_key", "type": "string", "required": false }] }, "required": true }
+      ] },
+      "legacyBehaviors": { "args": [
+        { "name": "lights", "type": "boolean", "required": true },
+        { "name": "sounds", "type": "boolean", "required": true },
+        { "name": "vibrations", "type": "boolean", "required": true }
+      ] },
+      "withdraw": { "args": [
+        { "name": "channelId", "type": "string", "required": true },
+        { "name": "tag", "type": "string", "required": true },
+        { "name": "messageIds", "type": { "list": "string" }, "required": true }
+      ] },
+      "headlessReady": { "args": [] },
+      "clearChannels": { "args": [
+        { "name": "channelIds", "type": { "list": "string" }, "required": true },
+        { "name": "beforeMs", "type": "long", "required": true }
+      ] }
+    } },
+    "Scanner": { "methods": {
+      "scanQr": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "source", "type": "string", "required": false },
+        { "name": "closeLabel", "type": "string", "required": false },
+        { "name": "closeColor", "type": "long", "required": false }
+      ] }
+    } },
+    "ScreenWakeLock": { "methods": {
+      "request": { "args": [
+        { "name": "key", "type": "string", "required": true }
+      ] },
+      "release": { "args": [
+        { "name": "key", "type": "string", "required": true }
+      ] }
+    } },
+    "Share": { "methods": {
+      "apps": { "args": [
+        { "name": "schemes", "type": { "list": "string" }, "required": true }
+      ] },
+      "cancel": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "mail": { "args": [
+        { "name": "subject", "type": "string", "required": true },
+        { "name": "body", "type": "string", "required": true }
+      ] },
+      "media": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "url", "type": "string", "required": true },
+        { "name": "location", "type": "string", "required": true },
+        { "name": "staging", "type": { "record": [{ "name": "pool", "type": "string", "required": false }, { "name": "url", "type": "string", "required": true }, { "name": "mediaType", "type": "string", "required": true }, { "name": "fileExtension", "type": "string", "required": true }, { "name": "presentDelayMs", "type": "long", "required": false }, { "name": "cacheKey", "type": "string", "required": false }] }, "required": true }
+      ] },
+      "setTargets": { "args": [
+        { "name": "targets", "type": { "list": { "record": [{ "name": "name", "type": "string", "required": true }, { "name": "id", "type": "string", "required": true }, { "name": "kind", "type": "string", "required": false }, { "name": "icon", "type": "string", "required": false }] } }, "required": true }
+      ] },
+      "sms": { "args": [
+        { "name": "body", "type": "string", "required": true }
+      ] },
+      "text": { "args": [
+        { "name": "text", "type": "string", "required": true },
+        { "name": "location", "type": "string", "required": false },
+        { "name": "subject", "type": "string", "required": false }
+      ] }
+    } },
+    "SmsConsent": { "methods": {
+      "start": { "args": [] },
+      "stop": { "args": [] }
+    } },
+    "Storage": { "methods": {
+      "clearProduction": { "args": [] },
+      "get": { "args": [
+        { "name": "key", "type": "string", "required": true },
+        { "name": "secure", "type": "boolean", "required": false },
+        { "name": "large", "type": "boolean", "required": false }
+      ] },
+      "production": { "args": [
+        { "name": "noLogin", "type": "boolean", "required": false }
+      ] },
+      "remove": { "args": [
+        { "name": "key", "type": "string", "required": true },
+        { "name": "secure", "type": "boolean", "required": false },
+        { "name": "large", "type": "boolean", "required": false }
+      ] },
+      "set": { "args": [
+        { "name": "key", "type": "string", "required": true },
+        { "name": "secure", "type": "boolean", "required": false },
+        { "name": "large", "type": "boolean", "required": false }
+      ] }
+    } },
+    "SystemOverlay": { "methods": {
+      "openApp": { "args": [] },
+      "request": { "args": [] },
+      "status": { "args": [] },
+      "toast": { "args": [
+        { "name": "text", "type": "string", "required": true }
+      ] }
+    } },
+    "TelemetryRing": { "methods": {
+      "setTouchLogging": { "args": [
+        { "name": "on", "type": "boolean", "required": true }
+      ] }
+    } },
+    "TextMetrics": { "methods": {
+      "emojiNickNudge": { "args": [
+        { "name": "text", "type": "string", "required": true },
+        { "name": "size", "type": "double", "required": true }
+      ] },
+      "textWidth": { "args": [
+        { "name": "text", "type": "string", "required": true },
+        { "name": "size", "type": "double", "required": true },
+        { "name": "weight", "type": "int", "required": false },
+        { "name": "maxWidth", "type": "double", "required": false }
+      ] }
+    } },
+    "Timing": { "methods": {
+      "clear": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "set": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "delay", "type": "long", "required": true },
+        { "name": "wake", "type": "boolean", "required": false }
+      ] }
+    } },
+    "UIManager": { "methods": {
+      "batchEvents": { "args": [
+        { "name": "versions", "type": { "list": "int" }, "required": true }
+      ] },
+      "warmUp": { "args": [
+        { "name": "kind", "type": "string", "required": true }
+      ] }
+    } },
+    "Updates": { "methods": {
+      "autoUpdate": { "args": [
+        { "name": "on", "type": "boolean", "required": false }
+      ] },
+      "branches": { "args": [
+        { "name": "id", "type": "long", "required": true }
+      ] },
+      "developerMode": { "args": [
+        { "name": "on", "type": "boolean", "required": true }
+      ] },
+      "restart": { "args": [
+        { "name": "now", "type": "boolean", "required": false }
+      ] },
+      "setBranch": { "args": [
+        { "name": "branch", "type": "string", "required": false }
+      ] },
+      "status": { "args": [] },
+      "check": { "args": [] },
+      "updateMode": { "args": [
+        { "name": "mode", "type": "string", "required": false }
+      ] },
+      "verify": { "args": [
+        { "name": "id", "type": "long", "required": true }
+      ] },
+      "rootPath": { "args": [] },
+      "testers": { "args": [
+        { "name": "token", "type": "string", "required": false }
+      ] }
+    } },
+    "Voice": { "methods": {
+      "broadcastRequestResult": { "args": [] },
+      "capabilities": { "args": [] },
+      "clearNowPlaying": { "args": [] },
+      "close": { "args": [
+        { "name": "conn", "type": "int", "required": true }
+      ] },
+      "connect": { "args": [
+        { "name": "userId", "type": "string", "required": true },
+        { "name": "conn", "type": "int", "required": true }
+      ] },
+      "engine": { "args": [] },
+      "headlessVoice": { "args": [] },
+      "messageCapabilities": { "args": [] },
+      "muteState": { "args": [] },
+      "op": { "args": [
+        { "name": "conn", "type": "int", "required": true }
+      ] },
+      "permissionState": { "args": [
+        { "name": "kind", "type": "string", "required": true }
+      ] },
+      "playBundledSound": { "args": [
+        { "name": "name", "type": "string", "required": true },
+        { "name": "volume", "type": "double", "required": true }
+      ] },
+      "playPause": { "args": [
+        { "name": "id", "type": "string", "required": true }
+      ] },
+      "playSeek": { "args": [
+        { "name": "id", "type": "string", "required": true },
+        { "name": "positionMs", "type": "int", "required": true }
+      ] },
+      "playSound": { "args": [] },
+      "playStart": { "args": [] },
+      "playStop": { "args": [
+        { "name": "id", "type": "string", "required": true }
+      ] },
+      "prewarmNetwork": { "args": [
+        { "name": "on", "type": "boolean", "required": true }
+      ] },
+      "recordStart": { "args": [] },
+      "recordStop": { "args": [
+        { "name": "recordingId", "type": "int", "required": true },
+        { "name": "cancel", "type": "boolean", "required": true }
+      ] },
+      "releaseFile": { "args": [
+        { "name": "handle", "type": "string", "required": true }
+      ] },
+      "requestPermission": { "args": [
+        { "name": "kind", "type": "string", "required": true }
+      ] },
+      "requestScreenShare": { "args": [
+        { "name": "osChannelId", "type": "string", "required": true }
+      ] },
+      "ring": { "args": [
+        { "name": "kind", "type": "string", "required": false },
+        { "name": "title", "type": "string", "required": false },
+        { "name": "channelId", "type": "string", "required": false },
+        { "name": "notification", "type": { "record": [{ "name": "reason", "type": "string", "required": false }, { "name": "title", "type": "string", "required": true }, { "name": "color", "type": "long", "required": true }, { "name": "body", "type": "string", "required": true }, { "name": "tag", "type": "string", "required": true }, { "name": "actions", "type": { "list": { "record": [{ "name": "kind", "type": "string", "required": true }, { "name": "color", "type": "long", "required": false }, { "name": "label", "type": "string", "required": true }, { "name": "channel_id", "type": "string", "required": true }, { "name": "guild_id", "type": "string", "required": false }, { "name": "message_id", "type": "string", "required": false }, { "name": "input_label", "type": "string", "required": false }, { "name": "minutes", "type": "int", "required": false }, { "name": "min_messages", "type": "int", "required": false }] } }, "required": true }, { "name": "importance", "type": "int", "required": true }, { "name": "message_id", "type": "string", "required": false }, { "name": "group_key", "type": "string", "required": true }, { "name": "os_channel", "type": "string", "required": true }, { "name": "os_channel_id", "type": "string", "required": true }, { "name": "style", "type": "string", "required": true }, { "name": "category", "type": "string", "required": true }, { "name": "small_icon", "type": "string", "required": true }, { "name": "messaging_style", "type": "boolean", "required": true }, { "name": "conversation_title", "type": "string", "required": false }, { "name": "group_conversation", "type": "boolean", "required": true }, { "name": "conversation_key", "type": "string", "required": false }, { "name": "sender", "type": { "record": [{ "name": "name", "type": "string", "required": true }, { "name": "key", "type": "string", "required": true }, { "name": "icon_url", "type": "string", "required": false }, { "name": "important", "type": "boolean", "required": true }] }, "required": false }, { "name": "sender_is_me", "type": "boolean", "required": true }, { "name": "large_icon_url", "type": "string", "required": false }, { "name": "large_icon_round", "type": "boolean", "required": true }, { "name": "default_group_icon", "type": "int", "required": false }, { "name": "communication_icon_url", "type": "string", "required": false }, { "name": "body_emoji", "type": { "list": { "record": [{ "name": "id", "type": "string", "required": true }, { "name": "url", "type": "string", "required": true }, { "name": "start", "type": "long", "required": true }, { "name": "len", "type": "long", "required": true }, { "name": "position", "type": "long", "required": true }, { "name": "length", "type": "long", "required": true }] } }, "required": true }, { "name": "sender_display_name", "type": "string", "required": false }, { "name": "group_name", "type": "string", "required": false }, { "name": "image_url", "type": "string", "required": false }, { "name": "image_attachment", "type": "boolean", "required": true }, { "name": "big_text", "type": "boolean", "required": true }, { "name": "target", "type": { "record": [{ "name": "channel_id", "type": "string", "required": false }, { "name": "guild_id", "type": "string", "required": false }, { "name": "message_id", "type": "string", "required": false }] }, "required": true }, { "name": "deep_link", "type": "string", "required": false }, { "name": "timestamp_ms", "type": "long", "required": false }, { "name": "ringing", "type": "boolean", "required": true }, { "name": "receiving_user_id", "type": "string", "required": false }, { "name": "account_label", "type": "string", "required": false }, { "name": "self_name", "type": "string", "required": false }, { "name": "missed_call", "type": { "record": [{ "name": "text", "type": "string", "required": true }, { "name": "title", "type": "string", "required": true }] }, "required": false }, { "name": "incoming_call", "type": { "record": [{ "name": "channel_id", "type": "string", "required": true }, { "name": "guild_id", "type": "string", "required": false }, { "name": "caller_id", "type": "string", "required": false }, { "name": "caller_name", "type": "string", "required": true }, { "name": "avatar_url", "type": "string", "required": false }, { "name": "channel_name", "type": "string", "required": false }] }, "required": false }, { "name": "local_tap", "type": { "record": [{ "name": "type", "type": "string", "required": false }, { "name": "channelId", "type": "string", "required": false }, { "name": "messageId", "type": "string", "required": false }, { "name": "guildId", "type": "string", "required": false }] }, "required": false }, { "name": "alert_once", "type": "boolean", "required": true }, { "name": "tracking", "type": { "map": "string" }, "required": false }, { "name": "image_cache_key", "type": "string", "required": false }] }, "required": false },
+        { "name": "systemCallExperiment", "type": "boolean", "required": true },
+        { "name": "nativePhoneIntegration", "type": "boolean", "required": true },
+        { "name": "stopReason", "type": "string", "required": false }
+      ] },
+      "ringEnded": { "args": [
+        { "name": "channelId", "type": "string", "required": true }
+      ] },
+      "session": { "args": [
+        { "name": "kind", "type": "string", "required": false },
+        { "name": "title", "type": "string", "required": false },
+        { "name": "video", "type": "boolean", "required": false },
+        { "name": "channelId", "type": "string", "required": false },
+        { "name": "notification", "type": { "record": [{ "name": "title", "type": "string", "required": true }, { "name": "color", "type": "long", "required": true }, { "name": "icon", "type": "string", "required": true }, { "name": "content", "type": "string", "required": true }, { "name": "disconnect", "type": "string", "required": true }, { "name": "mute", "type": "string", "required": true }, { "name": "muteAction", "type": "string", "required": true }, { "name": "deafen", "type": "string", "required": true }, { "name": "deafenAction", "type": "string", "required": true }, { "name": "screenShare", "type": "boolean", "required": true }, { "name": "acquireWifiLock", "type": "boolean", "required": true }, { "name": "guildIcon", "type": "string", "required": false }, { "name": "guildAcronym", "type": "string", "required": false }] }, "required": false },
+        { "name": "systemCallExperiment", "type": "boolean", "required": false },
+        { "name": "nativePhoneIntegration", "type": "boolean", "required": false },
+        { "name": "streaming", "type": "boolean", "required": false },
+        { "name": "remoteVideo", "type": "boolean", "required": false },
+        { "name": "watchingStream", "type": "boolean", "required": false },
+        { "name": "activity", "type": "boolean", "required": false },
+        { "name": "listen", "type": "boolean", "required": false },
+        { "name": "useCase", "type": "string", "required": false },
+        { "name": "osChannelId", "type": "string", "required": false },
+        { "name": "selfMute", "type": "boolean", "required": false },
+        { "name": "selfDeaf", "type": "boolean", "required": false },
+        { "name": "serverMute", "type": "boolean", "required": false },
+        { "name": "serverDeaf", "type": "boolean", "required": false },
+        { "name": "effectiveMute", "type": "boolean", "required": false },
+        { "name": "effectiveDeaf", "type": "boolean", "required": false },
+        { "name": "systemHold", "type": "boolean", "required": false },
+        { "name": "micBlocked", "type": "boolean", "required": false },
+        { "name": "muteControl", "type": { "record": [{ "name": "state", "type": "string", "required": true }, { "name": "label", "type": "string", "required": true }] }, "required": false },
+        { "name": "systemHandle", "type": "string", "required": false },
+        { "name": "endReason", "type": "string", "required": false },
+        { "name": "othersPresent", "type": "boolean", "required": false }
+      ] },
+      "setAppState": { "args": [
+        { "name": "state", "type": "string", "required": true },
+        { "name": "stashed", "type": "boolean", "required": true }
+      ] },
+      "setAudioRoute": { "args": [
+        { "name": "route", "type": "string", "required": true }
+      ] },
+      "setKeepAlive": { "args": [
+        { "name": "microphone", "type": "boolean", "required": true },
+        { "name": "camera", "type": "boolean", "required": true }
+      ] },
+      "setPip": { "args": [
+        { "name": "source", "type": { "record": [{ "name": "userId", "type": "string", "required": true }, { "name": "streamId", "type": "string", "required": false }, { "name": "shape", "type": "string", "required": true }] }, "required": false },
+        { "name": "enabled", "type": "boolean", "required": true },
+        { "name": "autoEnter", "type": "boolean", "required": true },
+        { "name": "aspect", "type": { "list": "int" }, "required": true },
+        { "name": "actions", "type": { "list": "string" }, "required": true }
+      ] },
+      "setPipSource": { "args": [
+        { "name": "streamId", "type": "string", "required": true },
+        { "name": "square", "type": "boolean", "required": true }
+      ] },
+      "setSystemMute": { "args": [
+        { "name": "muted", "type": "boolean", "required": true }
+      ] },
+      "showAudioRoutePicker": { "args": [
+        { "name": "anchor", "type": "string", "required": true }
+      ] },
+      "showMicrophoneModes": { "args": [] },
+      "stopScreenShare": { "args": [] },
+      "strings": { "args": [
+        { "name": "screenShare", "type": "string", "required": false },
+        { "name": "incomingCall", "type": "string", "required": false },
+        { "name": "ongoingCall", "type": "string", "required": false },
+        { "name": "callEnded", "type": "string", "required": false },
+        { "name": "hangUp", "type": "string", "required": false },
+        { "name": "pipMute", "type": "string", "required": false },
+        { "name": "pipUnmute", "type": "string", "required": false },
+        { "name": "pipDeafen", "type": "string", "required": false },
+        { "name": "pipUndeafen", "type": "string", "required": false },
+        { "name": "pipCameraOn", "type": "string", "required": false },
+        { "name": "pipCameraOff", "type": "string", "required": false },
+        { "name": "callMute", "type": "string", "required": false },
+        { "name": "callUnmute", "type": "string", "required": false },
+        { "name": "serverMuted", "type": "string", "required": false },
+        { "name": "callDeafen", "type": "string", "required": false },
+        { "name": "callUndeafen", "type": "string", "required": false },
+        { "name": "serverDeafened", "type": "string", "required": false },
+        { "name": "stopStreaming", "type": "string", "required": false },
+        { "name": "micBlockedCall", "type": "string", "required": false },
+        { "name": "micBlockedCallBody", "type": "string", "required": false },
+        { "name": "cameraZoom", "type": "string", "required": false },
+        { "name": "callEndedRestricted", "type": "string", "required": false }
+      ] },
+      "unmuteSystemInput": { "args": [] },
+      "watchInputLevel": { "args": [
+        { "name": "on", "type": "boolean", "required": true }
+      ] },
+      "setSystemInputMuted": { "args": [
+        { "name": "muted", "type": "boolean", "required": true }
+      ] },
+      "setCallSilence": { "args": [
+        { "name": "silenced", "type": "boolean", "required": true },
+        { "name": "canUnsilence", "type": "boolean", "required": true }
+      ] },
+      "ringDeclined": { "args": [
+        { "name": "channelId", "type": "string", "required": true }
+      ] },
+      "backgroundRestricted": { "args": [] },
+      "rankRtcRegions": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "pings", "type": { "list": "string" }, "required": true },
+        { "name": "timeoutMs", "type": "int", "required": true }
+      ] },
+      "stopSound": { "args": [
+        { "name": "key", "type": "int", "required": true }
+      ] },
+      "stopAllSounds": { "args": [] },
+      "detachRefused": { "args": [] }
+    } },
+    "WebFrame": { "methods": {
+      "close": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "decide": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "nav", "type": "long", "required": true },
+        { "name": "allow", "type": "boolean", "required": true }
+      ] },
+      "deliver": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "frameScript": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "origins", "type": { "list": "string" }, "required": true }
+      ] },
+      "info": { "args": [] },
+      "open": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "camera", "type": "boolean", "required": false },
+        { "name": "baseUrl", "type": "string", "required": true },
+        { "name": "mixedContent", "type": "boolean", "required": true },
+        { "name": "requireOrigin", "type": "boolean", "required": true },
+        { "name": "persistentData", "type": "boolean", "required": false },
+        { "name": "frameScript", "type": "string", "required": false },
+        { "name": "frameScriptOrigins", "type": { "list": "string" }, "required": false },
+        { "name": "frameScriptAtStart", "type": "boolean", "required": false },
+        { "name": "transparent", "type": "boolean", "required": false },
+        { "name": "loadFailureUrl", "type": "string", "required": false }
+      ] }
+    } },
+    "WebSocket": { "methods": {
+      "close": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "code", "type": "int", "required": false }
+      ] },
+      "dropEarly": { "args": [] },
+      "open": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "url", "type": "string", "required": true },
+        { "name": "origin", "type": "string", "required": false }
+      ] },
+      "sendBinary": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "sendText": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "adopt": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "url", "type": "string", "required": true },
+        { "name": "origin", "type": "string", "required": false }
+      ] }
+    } },
+    "PlayIntegrity": { "methods": {
+      "prepare": { "args": [
+        { "name": "cloudProjectNumber", "type": "long", "required": true }
+      ] },
+      "request": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "cloudProjectNumber", "type": "long", "required": true },
+        { "name": "requestHashPayload", "type": "string", "required": true }
+      ] }
+    } },
+    "DigitalCredentials": { "methods": {
+      "isAvailable": { "args": [] },
+      "get": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "requestJson", "type": "string", "required": true }
+      ] }
+    } },
+    "OnDemandResource": { "methods": {
+      "has": { "args": [
+        { "name": "name", "type": "string", "required": true }
+      ] },
+      "fetch": { "args": [
+        { "name": "name", "type": "string", "required": true }
+      ] }
+    } },
+    "ProductionWrite": { "methods": {
+      "write": { "args": [
+        { "name": "fontScale", "type": "string", "required": false },
+        { "name": "tokens", "type": "string", "required": false },
+        { "name": "notificationClient", "type": "string", "required": false },
+        { "name": "selectivelySyncedUserSettings", "type": "string", "required": false },
+        { "name": "mediaEngineStore", "type": "string", "required": false },
+        { "name": "notificationSettings", "type": "string", "required": false },
+        { "name": "unsyncedUserSettings", "type": "string", "required": false },
+        { "name": "inAppMessageSounds", "type": "string", "required": false },
+        { "name": "themeStore", "type": "string", "required": false },
+        { "name": "selectedBrowser", "type": "string", "required": false },
+        { "name": "mobileVoiceOverlayStore", "type": "string", "required": false },
+        { "name": "conversationSuggestions", "type": "string", "required": false },
+        { "name": "multiAccountStore", "type": "string", "required": false },
+        { "name": "accessibilityStore", "type": "string", "required": false }
+      ] }
+    } },
+    "PlaybackSession": { "methods": {
+      "setEnabledForNextLaunch": { "args": [
+        { "name": "enabled", "type": "boolean", "required": true }
+      ] }
+    } },
+    "DatePickerDialog": { "methods": {
+      "close": { "args": [
+        { "name": "id", "type": "int", "required": true }
+      ] },
+      "open": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "title", "type": "string", "required": true },
+        { "name": "max", "type": "string", "required": false },
+        { "name": "min", "type": "string", "required": false },
+        { "name": "dark", "type": "boolean", "required": true },
+        { "name": "confirmText", "type": "string", "required": true },
+        { "name": "cancelText", "type": "string", "required": true },
+        { "name": "date", "type": "string", "required": true },
+        { "name": "buttonColor", "type": "long", "required": false }
+      ] }
+    } },
+    "CompanionAuth": { "methods": {
+      "sendAuthUrl": { "args": [
+        { "name": "id", "type": "int", "required": true },
+        { "name": "url", "type": "string", "required": true }
+      ] }
+    } }
+  },
+  "events": {
+    "@access": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "signedIn", "type": "boolean", "required": true },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@accessibilityService": { "fields": [
+      { "name": "enabled", "type": "boolean", "required": true }
+    ] },
+    "@accountShortcut": { "fields": [
+      { "name": "id", "type": "string", "required": true },
+      { "name": "key", "type": "string", "required": false }
+    ] },
+    "@advertisingId": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "advertisingId", "type": "string", "required": false },
+      { "name": "limitAdTracking", "type": "boolean", "required": false },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@ageSignals": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "signals", "type": { "record": [{ "name": "ageSignalsStatus", "type": "int", "required": false }, { "name": "ageRangeSource", "type": "int", "required": false }, { "name": "ageLower", "type": "int", "required": false }, { "name": "ageUpper", "type": "int", "required": false }, { "name": "significantChangeStatus", "type": "int", "required": false }, { "name": "significantChangeApprovalDate", "type": "double", "required": false }, { "name": "installId", "type": "string", "required": false }] }, "required": false },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@app": { "fields": [
+      { "name": "state", "type": "string", "required": false }
+    ] },
+    "@appIcon": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@appearance": { "fields": [
+      { "name": "dark", "type": "boolean", "required": true }
+    ] },
+    "@appsflyer": { "fields": [
+      { "name": "deepLinkValue", "type": "string", "required": false },
+      { "name": "isDeferred", "type": "boolean", "required": true },
+      { "name": "link", "type": "string", "required": false }
+    ] },
+    "@artProfile": { "fields": [
+      { "name": "compilationStatus", "type": "string", "required": true },
+      { "name": "packageLastUpdateTimeMs", "type": "long", "required": true },
+      { "name": "reference", "type": { "record": [{ "name": "status", "type": "string", "required": false }, { "name": "sizeBytes", "type": "long", "required": false }, { "name": "lastModifiedMs", "type": "long", "required": false }] }, "required": true },
+      { "name": "current", "type": { "record": [{ "name": "status", "type": "string", "required": false }, { "name": "sizeBytes", "type": "long", "required": false }, { "name": "lastModifiedMs", "type": "long", "required": false }] }, "required": true }
+    ] },
+    "@backgroundSync": { "fields": [
+      { "name": "id", "type": "long", "required": true }
+    ] },
+    "@backgroundUploads": { "fields": [
+      { "name": "id", "type": "long", "required": true }
+    ] },
+    "@browser": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "event", "type": "string", "required": true },
+      { "name": "shown", "type": "boolean", "required": false },
+      { "name": "opened", "type": "boolean", "required": false }
+    ] },
+    "@cacheSize": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "bytes", "type": "long", "required": false },
+      { "name": "timeMs", "type": "long", "required": false },
+      { "name": "report", "type": { "record": [{ "name": "reportVersion", "type": "int", "required": true }, { "name": "totalMeasuredBytes", "type": "long", "required": true }, { "name": "complete", "type": "boolean", "required": true }, { "name": "errorCount", "type": "int", "required": true }, { "name": "measuredRootCount", "type": "int", "required": true }, { "name": "unmeasuredRootCount", "type": "int", "required": true }, { "name": "roots", "type": { "list": { "record": [{ "name": "root", "type": "string", "required": true }, { "name": "bytes", "type": "long", "required": true }, { "name": "fileCount", "type": "long", "required": true }, { "name": "errorCount", "type": "int", "required": true }] } }, "required": true }] }, "required": false }
+    ] },
+    "@contacts": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "numbers", "type": "int", "required": false },
+      { "name": "ownName", "type": "string", "required": false },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@cropped": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "file", "type": { "record": [{ "name": "handle", "type": "string", "required": true }, { "name": "name", "type": "string", "required": true }, { "name": "mime", "type": "string", "required": true }, { "name": "size", "type": "long", "required": true }, { "name": "width", "type": "int", "required": true }, { "name": "height", "type": "int", "required": true }] }, "required": false },
+      { "name": "cropRect", "type": { "record": [{ "name": "x", "type": "int", "required": true }, { "name": "y", "type": "int", "required": true }, { "name": "width", "type": "int", "required": true }, { "name": "height", "type": "int", "required": true }] }, "required": false },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@crypto": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@fontScale": { "fields": [
+      { "name": "fontScale", "type": "double", "required": true },
+      { "name": "textHeights", "type": "int", "required": false }
+    ] },
+    "@frameTimes": { "fields": [
+      { "name": "budgetMs", "type": "double", "required": true },
+      { "name": "deadlinesMs", "type": "int", "required": false },
+      { "name": "viewsAlive", "type": "int", "required": false },
+      { "name": "applyMs", "type": "int", "required": false },
+      { "name": "layoutMs", "type": "int", "required": false },
+      { "name": "stagesMs", "type": "int", "required": false },
+      { "name": "idle", "type": "boolean", "required": false },
+      { "name": "jankStatsMs", "type": "int", "required": false },
+      { "name": "jankStatsExpectedMs", "type": "int", "required": false }
+    ] },
+    "@googlePlayBilling": { "fields": [
+      { "name": "event", "type": "string", "required": true },
+      { "name": "id", "type": "int", "required": false },
+      { "name": "state", "type": "int", "required": false },
+      { "name": "billingResult", "type": "int", "required": false },
+      { "name": "isActive", "type": "boolean", "required": false },
+      { "name": "purchase", "type": { "record": [{ "name": "purchaseToken", "type": "string", "required": true }, { "name": "packageName", "type": "string", "required": true }, { "name": "productId", "type": "string", "required": true }, { "name": "purchaseState", "type": "int", "required": true }, { "name": "isActive", "type": "boolean", "required": true }, { "name": "fake", "type": "boolean", "required": false }] }, "required": false },
+      { "name": "products", "type": { "list": { "record": [{ "name": "identifier", "type": "string", "required": true }, { "name": "title", "type": "string", "required": true }, { "name": "description", "type": "string", "required": true }, { "name": "type", "type": "string", "required": true }, { "name": "price", "type": "long", "required": true }, { "name": "priceString", "type": "string", "required": false }, { "name": "currencyCode", "type": "string", "required": true }, { "name": "billingPeriod", "type": "string", "required": false }, { "name": "offerIds", "type": { "list": "string" }, "required": true }, { "name": "oneTimeOffers", "type": { "list": { "record": [{ "name": "offerId", "type": "string", "required": true }, { "name": "purchaseOptionId", "type": "string", "required": false }, { "name": "price", "type": "long", "required": true }, { "name": "formattedPrice", "type": "string", "required": true }, { "name": "currencyCode", "type": "string", "required": true }, { "name": "fullPrice", "type": "long", "required": false }] } }, "required": false }, { "name": "subscriptionOffers", "type": { "list": { "record": [{ "name": "basePlanId", "type": "string", "required": true }, { "name": "offerId", "type": "string", "required": true }, { "name": "pricingPhases", "type": { "list": { "record": [{ "name": "price", "type": "long", "required": true }, { "name": "formattedPrice", "type": "string", "required": true }, { "name": "billingPeriod", "type": "string", "required": true }, { "name": "billingCycleCount", "type": "int", "required": true }, { "name": "currencyCode", "type": "string", "required": true }] } }, "required": true }] } }, "required": false }] } }, "required": false },
+      { "name": "country", "type": "string", "required": false },
+      { "name": "error", "type": { "record": [{ "name": "code", "type": "string", "required": true }, { "name": "message", "type": "string", "required": true }] }, "required": false }
+    ] },
+    "@http": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "status", "type": "int", "required": true },
+      { "name": "headers", "type": { "map": "string" }, "required": false },
+      { "name": "error", "type": "string", "required": false },
+      { "name": "fileError", "type": "boolean", "required": false },
+      { "name": "failure", "type": "string", "required": false }
+    ] },
+    "@imageLoad": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "ok", "type": "boolean", "required": true },
+      { "name": "decoded", "type": "boolean", "required": true },
+      { "name": "status", "type": "int", "required": false }
+    ] },
+    "@imageWanted": { "fields": [
+      { "name": "uri", "type": "string", "required": true }
+    ] },
+    "@library": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "status", "type": "string", "required": true },
+      { "name": "files", "type": "int", "required": true }
+    ] },
+    "@libraryChanged": { "fields": [] },
+    "@link": { "fields": [
+      { "name": "url", "type": "string", "required": true },
+      { "name": "receivingUserId", "type": "string", "required": false },
+      { "name": "isColdStart", "type": "boolean", "required": true }
+    ] },
+    "@marked": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "file", "type": { "record": [{ "name": "handle", "type": "string", "required": true }, { "name": "name", "type": "string", "required": true }, { "name": "mime", "type": "string", "required": true }, { "name": "size", "type": "long", "required": true }, { "name": "width", "type": "int", "required": true }, { "name": "height", "type": "int", "required": true }] }, "required": false },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@memory": { "fields": [
+      { "name": "level", "type": "string", "required": true },
+      { "name": "lowMemory", "type": "boolean", "required": true }
+    ] },
+    "@network": { "fields": [
+      { "name": "online", "type": "boolean", "required": false },
+      { "name": "changed", "type": "boolean", "required": false },
+      { "name": "networkType", "type": "string", "required": false },
+      { "name": "serviceProvider", "type": "string", "required": false },
+      { "name": "cellularGeneration", "type": "string", "required": false },
+      { "name": "signalStrengthLevel", "type": "int", "required": false },
+      { "name": "handle", "type": "long", "required": false },
+      { "name": "validated", "type": "boolean", "required": false },
+      { "name": "expensive", "type": "boolean", "required": false },
+      { "name": "temporarilyUnmetered", "type": "boolean", "required": false },
+      { "name": "constrained", "type": "boolean", "required": false },
+      { "name": "downlinkKbps", "type": "int", "required": false },
+      { "name": "uplinkKbps", "type": "int", "required": false },
+      { "name": "signalDbm", "type": "int", "required": false },
+      { "name": "secondary", "type": "string", "required": false },
+      { "name": "multipath", "type": "int", "required": false },
+      { "name": "addressId", "type": "long", "required": false }
+    ] },
+    "@passkey": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "credential", "type": "string", "required": false },
+      { "name": "code", "type": "string", "required": false },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@picked": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "files", "type": "int", "required": true },
+      { "name": "error", "type": "string", "required": false },
+      { "name": "denied", "type": "boolean", "required": false }
+    ] },
+    "@pixels": { "fields": [
+      { "name": "id", "type": "int", "required": true }
+    ] },
+    "@playFinished": { "fields": [
+      { "name": "playWallTimeMs", "type": "long", "required": true },
+      { "name": "stallMs", "type": "long", "required": true },
+      { "name": "stallCount", "type": "int", "required": true },
+      { "name": "seekCount", "type": "int", "required": true },
+      { "name": "firstPlayWaitingMs", "type": "long", "required": true },
+      { "name": "mediaSource", "type": "string", "required": false },
+      { "name": "mimeType", "type": "string", "required": false },
+      { "name": "fileDurationSec", "type": "double", "required": true },
+      { "name": "fatalErrorCount", "type": "int", "required": true },
+      { "name": "nonFatalErrorCount", "type": "int", "required": true },
+      { "name": "totalDroppedFrames", "type": "long", "required": true },
+      { "name": "totalBandwidthBytes", "type": "long", "required": true },
+      { "name": "hasVideoTrack", "type": "boolean", "required": true },
+      { "name": "videoFrameRendered", "type": "boolean", "required": true },
+      { "name": "itemId", "type": "long", "required": true },
+      { "name": "errorCode", "type": "long", "required": false },
+      { "name": "errorMessage", "type": "string", "required": false }
+    ] },
+    "@push": { "fields": [
+      { "name": "event", "type": "string", "required": true },
+      { "name": "data", "type": { "map": "string" }, "required": false },
+      { "name": "staged", "type": "long", "required": false },
+      { "name": "receivedAt", "type": "long", "required": false },
+      { "name": "id", "type": "long", "required": false },
+      { "name": "provider", "type": "string", "required": false },
+      { "name": "token", "type": "string", "required": false },
+      { "name": "bundleId", "type": "string", "required": false },
+      { "name": "status", "type": "string", "required": false },
+      { "name": "disabled", "type": "int", "required": false },
+      { "name": "action", "type": "string", "required": false },
+      { "name": "tag", "type": "string", "required": false },
+      { "name": "channelId", "type": "string", "required": false },
+      { "name": "messageId", "type": "string", "required": false },
+      { "name": "guildId", "type": "string", "required": false },
+      { "name": "userId", "type": "string", "required": false },
+      { "name": "minutes", "type": "long", "required": false },
+      { "name": "text", "type": "string", "required": false },
+      { "name": "log", "type": "string", "required": false }
+    ] },
+    "@read": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "error", "type": "string", "required": false },
+      { "name": "md5", "type": "string", "required": false }
+    ] },
+    "@reduceMotion": { "fields": [
+      { "name": "enabled", "type": "boolean", "required": true }
+    ] },
+    "@saved": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "ok", "type": "boolean", "required": true }
+    ] },
+    "@scanner": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "text", "type": "string", "required": false },
+      { "name": "cancelled", "type": "boolean", "required": false },
+      { "name": "code", "type": "string", "required": false },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@scene": { "fields": [
+      { "name": "event", "type": "string", "required": true }
+    ] },
+    "@screenReader": { "fields": [
+      { "name": "enabled", "type": "boolean", "required": true }
+    ] },
+    "@screenshot": { "fields": [
+      { "name": "file", "type": { "record": [{ "name": "handle", "type": "string", "required": true }, { "name": "name", "type": "string", "required": false }, { "name": "mime", "type": "string", "required": true }, { "name": "size", "type": "long", "required": true }, { "name": "width", "type": "int", "required": true }, { "name": "height", "type": "int", "required": true }] }, "required": false }
+    ] },
+    "@shareAppClicked": { "fields": [
+      { "name": "app", "type": "string", "required": true },
+      { "name": "location", "type": "string", "required": false }
+    ] },
+    "@shareStaged": { "fields": [
+      { "name": "id", "type": "int", "required": true }
+    ] },
+    "@silentMode": { "fields": [
+      { "name": "silent", "type": "boolean", "required": true }
+    ] },
+    "@smsConsent": { "fields": [
+      { "name": "message", "type": "string", "required": true }
+    ] },
+    "@stall": { "fields": [
+      { "name": "state", "type": "string", "required": true },
+      { "name": "ms", "type": "long", "required": true }
+    ] },
+    "@systemOverlay": { "fields": [
+      { "name": "event", "type": "string", "required": true },
+      { "name": "granted", "type": "boolean", "required": true }
+    ] },
+    "@telemetry": { "fields": [
+      { "name": "key", "type": "string", "required": true },
+      { "name": "timestampMs", "type": "long", "required": true },
+      { "name": "message", "type": "string", "required": false },
+      { "name": "strings", "type": { "map": "string" }, "required": false },
+      { "name": "numbers", "type": { "map": "scalar" }, "required": false },
+      { "name": "flags", "type": { "map": "scalar" }, "required": false },
+      { "name": "nulls", "type": "int", "required": false }
+    ] },
+    "@thermalState": { "fields": [
+      { "name": "state", "type": "long", "required": false }
+    ] },
+    "@timeChanged": { "fields": [
+      { "name": "timezone", "type": "string", "required": false },
+      { "name": "utcOffsetSecs", "type": "int", "required": true }
+    ] },
+    "@timer": { "fields": [
+      { "name": "id", "type": "long", "required": true }
+    ] },
+    "@transcode": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "error", "type": "string", "required": false },
+      { "name": "width", "type": "int", "required": false },
+      { "name": "height", "type": "int", "required": false },
+      { "name": "metadata", "type": { "record": [{ "name": "width", "type": "double", "required": false }, { "name": "height", "type": "double", "required": false }, { "name": "bit_rate", "type": "double", "required": false }, { "name": "format", "type": "string", "required": false }, { "name": "frame_rate", "type": "double", "required": true }, { "name": "is_hdr", "type": "boolean", "required": false }, { "name": "rotation_degrees", "type": "int", "required": false }, { "name": "duration_ms", "type": "long", "required": false }, { "name": "profile", "type": "int", "required": false }, { "name": "level", "type": "int", "required": false }] }, "required": false },
+      { "name": "handle", "type": "string", "required": false },
+      { "name": "size", "type": "long", "required": false },
+      { "name": "psnr", "type": "double", "required": false },
+      { "name": "ssim", "type": "double", "required": false },
+      { "name": "psnr_ms", "type": "long", "required": false },
+      { "name": "ssim_ms", "type": "long", "required": false },
+      { "name": "orientation", "type": "int", "required": false }
+    ] },
+    "@transcodeProgress": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "fraction", "type": "double", "required": true }
+    ] },
+    "@updates": { "fields": [
+      { "name": "event", "type": "string", "required": true },
+      { "name": "id", "type": "long", "required": false },
+      { "name": "branches", "type": { "list": { "record": [{ "name": "name", "type": "string", "required": true }] } }, "required": false },
+      { "name": "error", "type": "string", "required": false },
+      { "name": "signIn", "type": "boolean", "required": false },
+      { "name": "events", "type": { "list": { "record": [{ "name": "event", "type": "string", "required": true }, { "name": "properties", "type": { "record": [{ "name": "result", "type": "string", "required": true }, { "name": "duration_seconds", "type": "double", "required": false }, { "name": "bytes_received", "type": "long", "required": false }, { "name": "error", "type": "string", "required": false }, { "name": "used_streaming", "type": "boolean", "required": false }, { "name": "url", "type": "string", "required": false }, { "name": "status_code", "type": "int", "required": false }] }, "required": true }] } }, "required": false },
+      { "name": "state", "type": "string", "required": false },
+      { "name": "source", "type": { "record": [{ "name": "kind", "type": "string", "required": true }, { "name": "channel", "type": "string", "required": false }, { "name": "branch", "type": "string", "required": false }, { "name": "picked", "type": "boolean", "required": false }] }, "required": false },
+      { "name": "message", "type": "string", "required": false },
+      { "name": "branch", "type": "string", "required": false },
+      { "name": "reason", "type": "string", "required": false },
+      { "name": "version", "type": "long", "required": false },
+      { "name": "label", "type": "string", "required": false },
+      { "name": "patched", "type": "boolean", "required": false },
+      { "name": "ms", "type": "long", "required": false },
+      { "name": "kind", "type": "string", "required": false },
+      { "name": "bytes", "type": "long", "required": false },
+      { "name": "moduleBytes", "type": "long", "required": false },
+      { "name": "received", "type": "long", "required": false },
+      { "name": "failure", "type": "string", "required": false },
+      { "name": "verification", "type": { "record": [{ "name": "applied", "type": "boolean", "required": true }, { "name": "localCopy", "type": "boolean", "required": false }, { "name": "valid", "type": "boolean", "required": true }, { "name": "total", "type": "int", "required": true }, { "name": "successes", "type": "int", "required": false }, { "name": "failures", "type": { "list": "string" }, "required": true }] }, "required": false }
+    ] },
+    "@upload": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "sent", "type": "long", "required": true },
+      { "name": "total", "type": "long", "required": true }
+    ] },
+    "@voice": { "fields": [
+      { "name": "conn", "type": "int", "required": false },
+      { "name": "event", "type": "string", "required": false },
+      { "name": "recordingId", "type": "int", "required": false },
+      { "name": "ok", "type": "boolean", "required": false },
+      { "name": "durationSecs", "type": "double", "required": false },
+      { "name": "cancelled", "type": "boolean", "required": false },
+      { "name": "file", "type": { "record": [{ "name": "handle", "type": "string", "required": false }, { "name": "name", "type": "string", "required": false }, { "name": "mime", "type": "string", "required": true }, { "name": "size", "type": "long", "required": true }] }, "required": false },
+      { "name": "id", "type": "string", "required": false },
+      { "name": "state", "type": "string", "required": false },
+      { "name": "positionMs", "type": "int", "required": false },
+      { "name": "durationMs", "type": "int", "required": false },
+      { "name": "granted", "type": "boolean", "required": false },
+      { "name": "db", "type": "double", "required": false },
+      { "name": "speaking", "type": "boolean", "required": false },
+      { "name": "active", "type": "boolean", "required": false },
+      { "name": "width", "type": "double", "required": false },
+      { "name": "height", "type": "double", "required": false },
+      { "name": "pipWidth", "type": "double", "required": false },
+      { "name": "pipHeight", "type": "double", "required": false },
+      { "name": "stashed", "type": "boolean", "required": false },
+      { "name": "windowWidth", "type": "int", "required": false },
+      { "name": "windowHeight", "type": "int", "required": false },
+      { "name": "mic", "type": "boolean", "required": false },
+      { "name": "camera", "type": "boolean", "required": false },
+      { "name": "screen", "type": "boolean", "required": false },
+      { "name": "streamId", "type": "string", "required": false },
+      { "name": "action", "type": "string", "required": false },
+      { "name": "source", "type": "string", "required": false },
+      { "name": "reason", "type": "string", "required": false },
+      { "name": "cause", "type": "string", "required": false },
+      { "name": "kind", "type": "string", "required": false },
+      { "name": "channelId", "type": "string", "required": false },
+      { "name": "ring", "type": { "record": [{ "name": "channel_id", "type": "string", "required": false }, { "name": "guild_id", "type": "string", "required": false }, { "name": "caller_id", "type": "string", "required": false }, { "name": "caller_name", "type": "string", "required": false }, { "name": "avatar_url", "type": "string", "required": false }, { "name": "channel_name", "type": "string", "required": false }, { "name": "tag", "type": "string", "required": false }, { "name": "deadlineMs", "type": "long", "required": false }] }, "required": false },
+      { "name": "route", "type": "string", "required": false },
+      { "name": "available", "type": "int", "required": false },
+      { "name": "key", "type": "int", "required": false },
+      { "name": "muted", "type": "boolean", "required": false },
+      { "name": "deafened", "type": "boolean", "required": false },
+      { "name": "held", "type": "boolean", "required": false },
+      { "name": "origin", "type": "string", "required": false }
+    ] },
+    "@webframe": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "event", "type": "string", "required": true },
+      { "name": "nav", "type": "long", "required": false },
+      { "name": "url", "type": "string", "required": false }
+    ] },
+    "@ws": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "event", "type": "string", "required": true },
+      { "name": "adopted", "type": "boolean", "required": false },
+      { "name": "rawLength", "type": "long", "required": false },
+      { "name": "deliveredAtMs", "type": "long", "required": false },
+      { "name": "inflateMs", "type": "long", "required": false },
+      { "name": "code", "type": "int", "required": false },
+      { "name": "reason", "type": "string", "required": false },
+      { "name": "kind", "type": "string", "required": false },
+      { "name": "status", "type": "int", "required": false },
+      { "name": "message", "type": "string", "required": false }
+    ] },
+    "@languageInstall": { "fields": [
+      { "name": "locale", "type": "string", "required": true },
+      { "name": "installed", "type": "boolean", "required": true }
+    ] },
+    "@shake": { "fields": [
+      { "name": "file", "type": { "record": [{ "name": "handle", "type": "string", "required": true }, { "name": "name", "type": "string", "required": false }, { "name": "mime", "type": "string", "required": true }, { "name": "size", "type": "long", "required": true }, { "name": "width", "type": "int", "required": true }, { "name": "height", "type": "int", "required": true }] }, "required": false }
+    ] },
+    "@described": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "files", "type": { "list": { "record": [{ "name": "handle", "type": "string", "required": true }, { "name": "name", "type": "string", "required": false }, { "name": "mime", "type": "string", "required": true }, { "name": "size", "type": "long", "required": true }, { "name": "width", "type": "int", "required": false }, { "name": "height", "type": "int", "required": false }, { "name": "duration_ms", "type": "long", "required": false }, { "name": "asset", "type": "string", "required": false }] } }, "required": true }
+    ] },
+    "@musicLoad": { "fields": [
+      { "name": "name", "type": "string", "required": true },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@hardwareKeyboard": { "fields": [
+      { "name": "attached", "type": "boolean", "required": true }
+    ] },
+    "@playIntegrity": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "token", "type": "string", "required": false },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@digitalCredential": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "credentialJson", "type": "string", "required": false },
+      { "name": "code", "type": "string", "required": false }
+    ] },
+    "@onDemandResource": { "fields": [
+      { "name": "name", "type": "string", "required": true },
+      { "name": "fetched", "type": "boolean", "required": true },
+      { "name": "available", "type": "boolean", "required": true }
+    ] },
+    "@exported": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "error", "type": "string", "required": false }
+    ] },
+    "@pinsMeasured": { "fields": [
+      { "name": "pinned", "type": "int", "required": true },
+      { "name": "onDisk", "type": "int", "required": true },
+      { "name": "onDiskBytes", "type": "long", "required": true }
+    ] },
+    "@imageSize": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "width", "type": "int", "required": false },
+      { "name": "height", "type": "int", "required": false }
+    ] },
+    "@rtcRegionLatency": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "rtts", "type": { "list": "long" }, "required": true }
+    ] },
+    "@exportProgress": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "fraction", "type": "double", "required": true }
+    ] },
+    "@datePickerDialog": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "date", "type": "string", "required": false },
+      { "name": "confirmed", "type": "boolean", "required": false },
+      { "name": "cancelled", "type": "boolean", "required": false }
+    ] },
+    "@companionAuth": { "fields": [
+      { "name": "id", "type": "int", "required": true },
+      { "name": "error", "type": "string", "required": false }
+    ] }
+  },
+  "viewProps": {
+    "absolute": "boolean",
+    "accessibilityActions": { "list": { "record": [{ "name": "label", "type": "string", "required": false }, { "name": "name", "type": "string", "required": false }] } },
+    "accessibilityBusy": "boolean",
+    "accessibilityChecked": "boolean",
+    "accessibilityDisabled": "boolean",
+    "accessibilityExpanded": "boolean",
+    "accessibilityFocus": "int",
+    "accessibilityHidden": "boolean",
+    "accessibilityHint": "string",
+    "accessibilityId": "string",
+    "accessibilityKeepsChildren": "boolean",
+    "accessibilityLabel": "string",
+    "accessibilityModal": "scalar",
+    "accessibilitySelected": "boolean",
+    "accessibilityTapLabel": "string",
+    "accessibilityText": "string",
+    "accessibilityValue": { "record": [{ "name": "text", "type": "string", "required": false }, { "name": "min", "type": "double", "required": false }, { "name": "now", "type": "double", "required": false }, { "name": "max", "type": "double", "required": false }] },
+    "accessible": "boolean",
+    "activeBackground": "long",
+    "align": "string",
+    "alignment": "scalar",
+    "allowFontScaling": "boolean",
+    "animate": "boolean",
+    "artboard": "scalar",
+    "autoCapitalize": "string",
+    "autoCorrect": "boolean",
+    "autofill": "string",
+    "autoplay": "boolean",
+    "background": "long",
+    "backgroundGradient": { "oneOf": [{ "list": "double" }, { "record": [{ "name": "angle", "type": "double", "required": false }, { "name": "colors", "type": { "list": "double" }, "required": false }, { "name": "positions", "type": { "list": "double" }, "required": false }, { "name": "radial", "type": "boolean", "required": false }] }] },
+    "backgroundGradientAxis": "string",
+    "bindings": "scalar",
+    "blocksOuterPager": "boolean",
+    "blur": { "oneOf": ["float", { "record": [{ "name": "fallback", "type": "double", "required": false }] }] },
+    "borderColor": "long",
+    "borderLeft": "long",
+    "borderSides": { "list": "double" },
+    "borderWidth": "float",
+    "cacheKey": "string",
+    "cardOverlay": "boolean",
+    "clickableImage": "boolean",
+    "clip": "boolean",
+    "clipOutline": { "record": [{ "name": "circle", "type": "boolean", "required": false }, { "name": "radius", "type": "double", "required": false }] },
+    "close": "int",
+    "color": "long",
+    "colorFilters": { "list": { "record": [{ "name": "color", "type": "double", "required": false }, { "name": "keypath", "type": "string", "required": false }] } },
+    "count": "int",
+    "cropZoom": "boolean",
+    "date": "string",
+    "direction": "string",
+    "disallowInterruption": "boolean",
+    "dismissDrag": "boolean",
+    "doubleTapZoom": "boolean",
+    "dragLocked": "boolean",
+    "ellipsize": "string",
+    "enabled": "boolean",
+    "endLoading": "boolean",
+    "epoch": "long",
+    "fade": "boolean",
+    "fadeMs": "int",
+    "fastestTop": "boolean",
+    "first": "int",
+    "firstLineIndent": "float",
+    "fit": "scalar",
+    "flex": "float",
+    "flexBasis": { "oneOf": ["float", "string"] },
+    "focusBorderColor": "long",
+    "fontFamily": "string",
+    "fontSize": "float",
+    "fontWeight": "int",
+    "forceValue": { "record": [{ "name": "seq", "type": "long", "required": false }, { "name": "text", "type": "string", "required": false }, { "name": "eventCount", "type": "long", "required": false }] },
+    "frameId": "int",
+    "fullBasis": "boolean",
+    "fullResolution": { "oneOf": ["boolean", "string"] },
+    "gap": "float",
+    "gapX": "float",
+    "gapY": "float",
+    "gestureExclusion": "boolean",
+    "gravity": "string",
+    "hairline": "boolean",
+    "hardwareEnterSubmits": "boolean",
+    "height": { "oneOf": ["float", "string"] },
+    "hidden": "boolean",
+    "hitSlop": "float",
+    "holdCancel": "float",
+    "holdZones": { "list": { "record": [{ "name": "at", "type": "double", "required": false }, { "name": "cancels", "type": "boolean", "required": false }, { "name": "distance", "type": "double", "required": false }, { "name": "edge", "type": "string", "required": false }, { "name": "name", "type": "string", "required": false }] } },
+    "image": "string",
+    "imagePool": "string",
+    "includeFontPadding": "boolean",
+    "index": "int",
+    "insetPct": { "list": "double" },
+    "italic": "boolean",
+    "justify": "string",
+    "keyboard": "string",
+    "keyboardDismiss": "string",
+    "keyboardShouldPersistTaps": "string",
+    "letterSpacing": "float",
+    "lineHeight": "float",
+    "lineHeightExact": "boolean",
+    "lineSpacingMult": "float",
+    "liveRegion": "string",
+    "longPressDuration": "long",
+    "longPressHaptic": "string",
+    "loop": "boolean",
+    "looping": "boolean",
+    "margin": "rect",
+    "marginAuto": { "list": { "oneOf": ["boolean", "string"] } },
+    "maskGradient": { "record": [{ "name": "end", "type": "boolean", "required": false }, { "name": "length", "type": "double", "required": false }, { "name": "start", "type": "boolean", "required": false }] },
+    "maxDate": "string",
+    "maxHeight": { "oneOf": ["float", "string"] },
+    "maxLines": "int",
+    "maxTrackTint": "long",
+    "maxWidth": { "oneOf": ["float", "string"] },
+    "maxZoom": "float",
+    "minDate": "string",
+    "minHeight": { "oneOf": ["float", "string"] },
+    "minTrackTint": "long",
+    "minWidth": { "oneOf": ["float", "string"] },
+    "mirror": "boolean",
+    "mirrored": "boolean",
+    "mode": "string",
+    "multiline": "boolean",
+    "muted": "boolean",
+    "noExtractUi": "boolean",
+    "noPressHold": "boolean",
+    "offscreenAlpha": "boolean",
+    "on": { "list": "string" },
+    "opacity": "float",
+    "ops": { "list": { "record": [{ "name": "block", "type": "int", "required": false }, { "name": "closed", "type": "boolean", "required": false }, { "name": "color", "type": "long", "required": false }, { "name": "fill", "type": { "list": "double" }, "required": false }, { "name": "pixelate", "type": { "list": "double" }, "required": false }, { "name": "stroke", "type": { "list": "double" }, "required": false }, { "name": "width", "type": "double", "required": false }] } },
+    "padding": "rect",
+    "page": { "record": [{ "name": "animated", "type": "boolean", "required": false }, { "name": "index", "type": "int", "required": false }, { "name": "seq", "type": "int", "required": false }] },
+    "pageStep": { "record": [{ "name": "width", "type": "double", "required": false }] },
+    "paging": "boolean",
+    "panYieldsToScroll": "boolean",
+    "panelBack": "boolean",
+    "parityExplicitLabel": "boolean",
+    "parityLabel": "string",
+    "parityNode": "string",
+    "pauseAfterMs": "scalar",
+    "paused": "boolean",
+    "placeholder": "string",
+    "placeholderColor": "long",
+    "placeholderPool": "string",
+    "platformText": "boolean",
+    "play": { "record": [{ "name": "from", "type": "int", "required": false }, { "name": "to", "type": "int", "required": false }, { "name": "token", "type": "scalar", "required": false }] },
+    "playFinished": "boolean",
+    "playing": "boolean",
+    "pointerEvents": "string",
+    "pool": "string",
+    "popoverArrow": "boolean",
+    "portal": "string",
+    "poster": "string",
+    "presentation": "string",
+    "pressDelay": "long",
+    "pressFeedback": "string",
+    "pressInputs": "scalar",
+    "pressReplay": "scalar",
+    "pressRipple": { "record": [{ "name": "radius", "type": "double", "required": false }] },
+    "pressable": "boolean",
+    "progress": "int",
+    "radius": "float",
+    "radiusBottomLeft": "float",
+    "radiusBottomRight": "float",
+    "radiusTopLeft": "float",
+    "radiusTopRight": "float",
+    "rangeInsets": { "list": "double" },
+    "referencedAssets": "scalar",
+    "refreshing": "boolean",
+    "replace": { "list": "scalar" },
+    "resizeMode": "string",
+    "restProgress": "double",
+    "returnKey": "string",
+    "reveal": { "record": [{ "name": "animated", "type": "boolean", "required": false }, { "name": "seq", "type": "int", "required": false }, { "name": "top", "type": "double", "required": false }] },
+    "role": "string",
+    "rotation": "float",
+    "round": "boolean",
+    "roundBitmap": "boolean",
+    "roundEachCell": "boolean",
+    "rowAccessibilityActions": { "list": { "record": [{ "name": "label", "type": "string", "required": false }, { "name": "name", "type": "string", "required": false }] } },
+    "rowActions": "boolean",
+    "scale": "string",
+    "scaleFactor": "float",
+    "scaleX": "float",
+    "scaleY": "float",
+    "scrollIndicator": "boolean",
+    "scrollLocked": "boolean",
+    "scrollOffset": "boolean",
+    "scrollSettle": "boolean",
+    "scrollToEnd": { "record": [{ "name": "animated", "type": "boolean", "required": false }, { "name": "seq", "type": "int", "required": false }] },
+    "secure": "boolean",
+    "seekTo": { "record": [{ "name": "position", "type": "double", "required": false }, { "name": "seq", "type": "long", "required": false }] },
+    "selectable": "boolean",
+    "selection": { "record": [{ "name": "end", "type": "int", "required": false }, { "name": "start", "type": "int", "required": false }, { "name": "token", "type": "long", "required": false }] },
+    "selectionFormats": { "record": [] },
+    "sequence": { "record": [{ "name": "entry", "type": { "list": "int" }, "required": false }, { "name": "idle", "type": { "list": "int" }, "required": false }, { "name": "still", "type": "boolean", "required": false }] },
+    "shadow": { "record": [{ "name": "color", "type": "double", "required": false }, { "name": "elevation", "type": "double", "required": false }, { "name": "offsetX", "type": "double", "required": false }, { "name": "offsetY", "type": "double", "required": false }, { "name": "opacity", "type": "double", "required": false }, { "name": "radius", "type": "double", "required": false }, { "name": "elevationColor", "type": "double", "required": false }] },
+    "sheetLayer": "string",
+    "shrink": "boolean",
+    "singleLine": "boolean",
+    "size": { "list": "double" },
+    "spans": { "list": { "record": [{ "name": "advance", "type": "double", "required": false }, { "name": "bg", "type": "double", "required": false }, { "name": "bgBorder", "type": "double", "required": false }, { "name": "bgBorderWidth", "type": "double", "required": false }, { "name": "bgRadius", "type": "double", "required": false }, { "name": "bold", "type": "boolean", "required": false }, { "name": "code", "type": "boolean", "required": false }, { "name": "color", "type": "double", "required": false }, { "name": "font", "type": "string", "required": false }, { "name": "gradient", "type": { "list": "double" }, "required": false }, { "name": "image", "type": { "record": [{ "name": "pool", "type": "string", "required": false }, { "name": "radius", "type": "double", "required": false }, { "name": "size", "type": "double", "required": false }, { "name": "tint", "type": "double", "required": false }, { "name": "uri", "type": "string", "required": false }, { "name": "baseline", "type": "boolean", "required": false }, { "name": "belowBaseline", "type": "double", "required": false }] }, "required": false }, { "name": "italic", "type": "boolean", "required": false }, { "name": "scale", "type": "double", "required": false }, { "name": "strike", "type": "boolean", "required": false }, { "name": "text", "type": "string", "required": false }, { "name": "underline", "type": "boolean", "required": false }, { "name": "weight", "type": "int", "required": false }, { "name": "link", "type": "string", "required": false }, { "name": "linkName", "type": "string", "required": false }, { "name": "bgShadow", "type": { "list": "double" }, "required": false }, { "name": "bgInsetY", "type": "double", "required": false }, { "name": "roleDot", "type": { "list": "double" }, "required": false }, { "name": "tabularNumbers", "type": "boolean", "required": false }, { "name": "gradientShape", "type": { "record": [{ "name": "angle", "type": "double", "required": false }, { "name": "clamp", "type": "boolean", "required": false }, { "name": "length", "type": "double", "required": false }] }, "required": false }] } },
+    "speed": "double",
+    "src": "string",
+    "stateMachine": "scalar",
+    "stepHaptic": "string",
+    "steps": "int",
+    "stickToEnd": "boolean",
+    "streamId": "string",
+    "sweep": "long",
+    "sweepFill": "long",
+    "text": "string",
+    "textAlign": "string",
+    "textAlignVertical": "string",
+    "textBreakStrategy": "string",
+    "textGradient": { "list": "double" },
+    "textGradientShape": { "record": [{ "name": "angle", "type": "double", "required": false }, { "name": "clamp", "type": "boolean", "required": false }, { "name": "length", "type": "double", "required": false }] },
+    "textInputState": "boolean",
+    "textShadow": { "record": [{ "name": "color", "type": "double", "required": false }, { "name": "dx", "type": "double", "required": false }, { "name": "dy", "type": "double", "required": false }, { "name": "radius", "type": "double", "required": false }] },
+    "textStroke": { "record": [{ "name": "color", "type": "double", "required": false }, { "name": "width", "type": "double", "required": false }] },
+    "textTransform": "string",
+    "thickness": "float",
+    "thumbSize": "float",
+    "thumbTint": "long",
+    "tickFormat": "string",
+    "tickFrom": "long",
+    "time": "string",
+    "timeline": { "record": [{ "name": "delay", "type": "long", "required": false }, { "name": "hidden", "type": "long", "required": false }, { "name": "visible", "type": "long", "required": false }] },
+    "tint": "long",
+    "track": "long",
+    "transition": "string",
+    "translateX": "float",
+    "translateY": "float",
+    "uri": "string",
+    "value": { "oneOf": ["int", "string"] },
+    "valueSpans": { "list": { "record": [{ "name": "advance", "type": "double", "required": false }, { "name": "bg", "type": "double", "required": false }, { "name": "bgBorder", "type": "double", "required": false }, { "name": "bgBorderWidth", "type": "double", "required": false }, { "name": "bgRadius", "type": "double", "required": false }, { "name": "bold", "type": "boolean", "required": false }, { "name": "code", "type": "boolean", "required": false }, { "name": "color", "type": "double", "required": false }, { "name": "font", "type": "string", "required": false }, { "name": "gradient", "type": { "list": "double" }, "required": false }, { "name": "image", "type": { "record": [{ "name": "pool", "type": "string", "required": false }, { "name": "radius", "type": "double", "required": false }, { "name": "size", "type": "double", "required": false }, { "name": "tint", "type": "double", "required": false }, { "name": "uri", "type": "string", "required": false }, { "name": "baseline", "type": "boolean", "required": false }, { "name": "belowBaseline", "type": "double", "required": false }] }, "required": false }, { "name": "italic", "type": "boolean", "required": false }, { "name": "scale", "type": "double", "required": false }, { "name": "strike", "type": "boolean", "required": false }, { "name": "text", "type": "string", "required": false }, { "name": "underline", "type": "boolean", "required": false }, { "name": "weight", "type": "int", "required": false }, { "name": "leadingIcon", "type": { "record": [{ "name": "gap", "type": "double", "required": false }, { "name": "placeholderColor", "type": "double", "required": false }, { "name": "radius", "type": "double", "required": false }, { "name": "size", "type": "double", "required": false }, { "name": "tint", "type": "double", "required": false }, { "name": "uri", "type": "string", "required": false }] }, "required": false }, { "name": "bgShadow", "type": { "list": "double" }, "required": false }, { "name": "bgInsetY", "type": "double", "required": false }, { "name": "roleDot", "type": { "list": "double" }, "required": false }, { "name": "tabularNumbers", "type": "boolean", "required": false }, { "name": "gradientShape", "type": { "record": [{ "name": "angle", "type": "double", "required": false }, { "name": "clamp", "type": "boolean", "required": false }, { "name": "length", "type": "double", "required": false }] }, "required": false }] } },
+    "viewModelInstance": "scalar",
+    "width": { "oneOf": ["float", "string"] },
+    "zIndex": "int",
+    "zoomMotion": { "record": [{ "name": "spring", "type": { "record": [{ "name": "clamp", "type": "boolean", "required": false }, { "name": "damping", "type": "double", "required": false }, { "name": "mass", "type": "double", "required": false }, { "name": "ms", "type": "long", "required": false }, { "name": "ownCurve", "type": "boolean", "required": false }, { "name": "rest", "type": "double", "required": false }, { "name": "stiffness", "type": "double", "required": false }] }, "required": false }, { "name": "timing", "type": { "record": [{ "name": "curve", "type": { "oneOf": ["string", { "list": "double" }] }, "required": false }, { "name": "ms", "type": "long", "required": false }] }, "required": false }] },
+    "zoomTo": { "record": [{ "name": "seq", "type": "int", "required": false }] },
+    "keepAwake": "boolean",
+    "longPressOnly": "boolean",
+    "accessibilityAboveSheets": "boolean",
+    "touchOnly": "boolean",
+    "accessibilityRoleDescription": "string",
+    "passTaps": "boolean",
+    "spec": { "record": [{ "name": "box", "type": "double", "required": false }, { "name": "groups", "type": { "list": "scalar" }, "required": false }, { "name": "layers", "type": { "list": "scalar" }, "required": false }] },
+    "rowLongPressTouchOnly": "boolean",
+    "nativeID": "string",
+    "accessibilityLabelledBy": "string",
+    "borderStyle": "string",
+    "shadowOutset": "boolean",
+    "mux": "string",
+    "rowActionsTarget": "scalar",
+    "gestureTag": "int",
+    "gestureRelations": { "list": "double" },
+    "scrollFade": { "list": { "record": [{ "name": "color", "type": "long", "required": false }, { "name": "edge", "type": "string", "required": false }, { "name": "fade", "type": { "record": [{ "name": "spring", "type": { "record": [{ "name": "clamp", "type": "boolean", "required": false }, { "name": "damping", "type": "double", "required": false }, { "name": "mass", "type": "double", "required": false }, { "name": "ms", "type": "long", "required": false }, { "name": "ownCurve", "type": "boolean", "required": false }, { "name": "rest", "type": "double", "required": false }, { "name": "stiffness", "type": "double", "required": false }] }, "required": false }, { "name": "timing", "type": { "record": [{ "name": "curve", "type": { "oneOf": ["string", { "list": "double" }] }, "required": false }, { "name": "ms", "type": "long", "required": false }] }, "required": false }] }, "required": false }, { "name": "stops", "type": { "list": { "list": "scalar" } }, "required": false }] } },
+    "paragraphs": { "list": { "record": [{ "name": "borderColor", "type": "double", "required": false }, { "name": "color", "type": "double", "required": false }, { "name": "end", "type": "int", "required": false }, { "name": "kind", "type": "string", "required": false }, { "name": "start", "type": "int", "required": false }, { "name": "stroke", "type": "boolean", "required": false }, { "name": "text", "type": "string", "required": false }, { "name": "largest", "type": "string", "required": false }] } },
+    "startAfterScroll": "boolean",
+    "scrubKey": "string",
+    "scrubs": "string",
+    "blurSpread": "boolean",
+    "returnSubmits": "boolean",
+    "pressMaxMovement": "float",
+    "doubleTapDelay": "long",
+    "keepRipple": "boolean",
+    "keyboardDismissChatInput": "boolean",
+    "contentBlur": "float",
+    "noCollection": "boolean",
+    "startsMediaSession": "boolean",
+    "accessibilityValueSeconds": { "list": "int" },
+    "overlayBackdrop": "long",
+    "gradientMask": { "record": [{ "name": "angle", "type": "double", "required": false }, { "name": "positions", "type": { "list": "double" }, "required": false }, { "name": "alphas", "type": { "list": "double" }, "required": false }, { "name": "offsets", "type": { "list": "double" }, "required": false }] },
+    "maxFontSizeMultiplier": "double",
+    "accessibilityNamedByChildren": "boolean",
+    "draw": { "list": "long" },
+    "drawEdits": { "list": "long" },
+    "contentCenter": "boolean",
+    "accessibilityFocusScreen": "scalar",
+    "faded": "boolean",
+    "textSteps": { "list": "string" },
+    "scaledInputs": { "list": "string" },
+    "stepInput": "scalar",
+    "accessibilityPosition": { "list": "double" },
+    "throttled": "boolean",
+    "accessibilityGroup": "scalar",
+    "rowPlaceholder": { "list": "double" },
+    "rowPlaceholderRows": { "list": "double" },
+    "pinnedHeader": "boolean",
+    "tabularNumbers": "boolean",
+    "longPressTouchOnly": "boolean",
+    "exactHitArea": "boolean",
+    "tickSuffix": "string",
+    "hitSlopEdges": "rect",
+    "referencedFonts": "scalar",
+    "accessibilityLinksHidden": "boolean",
+    "visibleFraction": "float",
+    "caretHidden": "boolean",
+    "accessibilityGrid": { "list": "double" },
+    "accessibilityGridCell": { "list": "double" },
+    "accessibilityPositionsFromEnd": "boolean",
+    "keepBasis": "boolean",
+    "paneTitle": "string",
+    "lineBreakStrategyIOS": "string",
+    "holdPresses": "boolean",
+    "maxLength": "int",
+    "selectionColor": "long",
+    "loadingBackground": "long",
+    "basisShrinks": "boolean",
+    "lineSpacingExtra": "float",
+    "measureFontPadding": "boolean",
+    "topBarShown": "double",
+    "scrollOffsetLayout": "boolean"
+  }
+}

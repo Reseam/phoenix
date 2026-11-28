@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dump_phoenix_schema">Dump Phoenix schema</string>
+    <string name="dump_phoenix_schema_description">Writes the host calls this Discord build makes, and the events Java sends Phoenix, with their typed fields.</string>
+</resources>

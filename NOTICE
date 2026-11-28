@@ -1,0 +1,6 @@
+The Discord object, gateway event and REST route types in phoenix-runtime are generated from
+discord-userdoccers (https://github.com/discord-userdoccers/discord-userdoccers), commit
+bbd05352523ca466e8a1b36cea7897aa5e6c941e, by the Discord Userdoccers contributors, licensed under
+the Creative Commons Attribution-ShareAlike 4.0 International License
+(https://creativecommons.org/licenses/by-sa/4.0/). The generator reads the documentation's tables
+and fixed sentences; the generated code adapts their content.

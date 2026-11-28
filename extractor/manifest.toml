@@ -1,0 +1,6 @@
+[bundle]
+name = "phoenix-extractor"
+author = "Reseam"
+description = "Extracts the Phoenix host bridge schema from a Discord APK"
+license = "AGPL-3.0"
+format_version = 1
