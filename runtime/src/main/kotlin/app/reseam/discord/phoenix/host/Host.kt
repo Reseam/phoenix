@@ -70,6 +70,7 @@ object Host {
     private val takers = Hooks<HostEvent, (HostEvent) -> Boolean>()
     private val awaiting = ConcurrentHashMap<String, ConcurrentHashMap<Int, (HostEvent) -> Unit>>()
     private val nextRequest = AtomicInteger(FIRST_OWN_REQUEST)
+    private val held = ThreadLocal<MutableList<ByteArray>>()
 
     // A handler returns false to take the call, so the module never runs it.
     @Suppress("UNCHECKED_CAST")
@@ -124,7 +125,9 @@ object Host {
     }
 
     fun send(event: HostEvent) {
-        Phoenix.enqueue(HostFrame(EVENT, 0, Phoenix.bridge.id(event.eventName), 0, event.record, event.payload).encode())
+        val frame = HostFrame(EVENT, 0, Phoenix.bridge.id(event.eventName), 0, event.record, event.payload).encode()
+        val waiting = held.get()
+        if (waiting != null) waiting += frame else Phoenix.enqueue(frame)
     }
 
     fun invoke(frame: ByteArray): ByteArray? {
@@ -150,8 +153,23 @@ object Host {
         return answer.with(record, answer.body).encode()
     }
 
-    // Null when a taker took the event.
+    // Null when a taker took the event. Phoenix reads its queue in order, so events the handlers send
+    // wait for [delivered] to follow the event they answer.
     fun deliver(frame: ByteArray): ByteArray? {
+        held.set(mutableListOf())
+        val kept = handle(frame)
+        if (kept == null) delivered()
+        return kept
+    }
+
+    // The host has queued the event [deliver] passed on.
+    fun delivered() {
+        val waiting = held.get() ?: return
+        held.remove()
+        waiting.forEach(Phoenix::enqueue)
+    }
+
+    private fun handle(frame: ByteArray): ByteArray? {
         val event = HostFrame.parse(frame)?.takeIf { it.kind == EVENT } ?: return frame
         val name = Phoenix.bridge.name(event.method)
         takers[name]?.let { hooked -> hooked.view(event).let { typed -> if (hooked.hooks.any { it(typed) }) return null } }

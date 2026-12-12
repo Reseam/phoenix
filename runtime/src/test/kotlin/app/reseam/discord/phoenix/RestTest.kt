@@ -88,11 +88,13 @@ class RestTest {
 
         val reply = HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(5), 430 to wire(200))), """[{"id":"1","content":"hi"},{"id":"2","content":"blocked"}]""".toByteArray())
         val delivered = JSONArray(String(HostFrame.parse(Host.deliver(reply.encode())!!)!!.body))
+        Host.delivered()
         assertEquals(1, delivered.length())
         assertEquals("HI", delivered.getJSONObject(0).getString("content"))
 
         val unrelated = HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(6), 430 to wire(200))), "[]".toByteArray()).encode()
         assertSame(unrelated, Host.deliver(unrelated))
+        Host.delivered()
     }
 
     @Test

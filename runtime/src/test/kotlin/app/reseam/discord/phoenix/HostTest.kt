@@ -5,6 +5,7 @@ package app.reseam.discord.phoenix
 
 import app.reseam.discord.phoenix.host.Host
 import app.reseam.discord.phoenix.host.Networking
+import app.reseam.discord.phoenix.host.event.Http
 import app.reseam.discord.phoenix.host.respond
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -76,5 +77,16 @@ class HostTest {
         assertEquals(EVENT, event.kind)
         assertEquals(52, event.method)
         assertEquals(mapOf(417 to wire(11), 430 to wire(204)), event.record().fields)
+    }
+
+    @Test
+    fun `an event a handler sends follows the event it handles into Phoenix's queue`() {
+        Host.onEvent(Http) { http -> if (http.id == 21) Host.send(Http(id = 22, status = 200)) }
+        val event = HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(21), 430 to wire(204))), ByteArray(0)).encode()
+
+        assertSame(event, Host.deliver(event))
+        assertEquals(emptyList(), sent)
+        Host.delivered()
+        assertEquals(22, HostFrame.parse(sent.single())!!.record().fields.getValue(417).int())
     }
 }
