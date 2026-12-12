@@ -19,10 +19,10 @@ private const val URL = "https://host.test/patch"
 class HostTest {
     private val sent = mutableListOf<ByteArray>()
 
-    private val table = arrayOf(
-        "Networking 2", "Networking.request 168", "Networking.cancel 169", "Networking.upload 170", "@http 52",
-        "id 417", "method 421", "url 422", "headers 423", "responseHeaders 424", "redirects 425", "access 426",
-        "status 430", "error 431", "fileError 432", "failure 433", "unknown 999",
+    private val table = positional(
+        2 to "Networking", 168 to "Networking.request", 169 to "Networking.cancel", 170 to "Networking.upload", 52 to "@http",
+        417 to "id", 421 to "method", 422 to "url", 423 to "headers", 424 to "responseHeaders", 425 to "redirects", 426 to "access",
+        430 to "status", 431 to "error", 432 to "fileError", 433 to "failure", 999 to "unknown",
     )
 
     @BeforeTest

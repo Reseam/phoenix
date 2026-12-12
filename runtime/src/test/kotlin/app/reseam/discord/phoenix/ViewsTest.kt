@@ -33,7 +33,7 @@ class ViewsTest {
 
     @Test
     fun `an edit goes in after Phoenix's ops while its gate is on`() {
-        Phoenix.install(arrayOf("@http 1"), arrayOf("accessibilityId", "hidden"))
+        Phoenix.install(positional(1 to "@http"), arrayOf("accessibilityId", "hidden"))
         Phoenix.gated({ on }) { Views.hide(view { accessibilityId("composer.gift") }) }
 
         val gift = createButton(7, "composer.gift")
@@ -51,7 +51,7 @@ class ViewsTest {
 
     @Test
     fun `an action is performed on each view in the rail that offers it`() {
-        Phoenix.install(arrayOf("@http 1"), arrayOf("accessibilityId", "hidden", "accessibilityActions", "name", "accessibilityAction"))
+        Phoenix.install(positional(1 to "@http"), arrayOf("accessibilityId", "hidden", "accessibilityActions", "name", "accessibilityAction"))
         val actions = wire(listOf("mark-as-read", "notifications")) { record("name" to wire(it)) }
         val ops = WireWriter().apply {
             u8(1)
@@ -75,7 +75,7 @@ class ViewsTest {
 
     @Test
     fun `an append builds copies without Discord's ids or unhandled events once its data is ready`() {
-        Phoenix.install(arrayOf("@http 1"), arrayOf("accessibilityId", "hidden", "text", "on"))
+        Phoenix.install(positional(1 to "@http"), arrayOf("accessibilityId", "hidden", "text", "on"))
         Views.on(view { text("Owner") }, "press") { _, _ -> false }
         val rendered = mutableListOf<ByteArray>()
         Views.connectRenderer { rendered += Views.render(it, it.size) }

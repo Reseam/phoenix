@@ -12,7 +12,7 @@ object Phoenix {
     @Volatile private var queue: ((ByteArray) -> Unit)? = null
     @Volatile private var caller: ((ByteArray) -> Unit)? = null
 
-    // [props] names the view props by id; [table] holds "<name> <id>" entries.
+    // [props] names the view props by id; [table] names the host calls by id, both positional.
     fun install(table: Array<String>, props: Array<String>) {
         names = BridgeNames(table)
         viewProps = ViewProps(props)
@@ -42,13 +42,12 @@ object Phoenix {
     internal fun call(frame: ByteArray) = caller!!(frame)
 }
 
-internal class BridgeNames(table: Array<String>) {
-    private val byName = table.associate { it.substringBeforeLast(' ') to it.substringAfterLast(' ').toInt() }
-    private val byId = arrayOfNulls<String>(byName.values.max() + 1).apply { byName.forEach { (name, id) -> this[id] = name } }
+internal class BridgeNames(private val table: Array<String>) {
+    private val byName = table.withIndex().associate { it.value to it.index }
 
     fun id(name: String) = byName[name] ?: error("this Discord build's bridge has no $name")
 
-    fun name(id: Int) = byId.getOrNull(id)
+    fun name(id: Int) = table.getOrNull(id)
 }
 
 internal class ViewProps(private val names: Array<String>) {
