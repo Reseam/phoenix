@@ -5,7 +5,6 @@ package app.reseam.discord.phoenix.ui
 
 import android.util.Log
 import app.reseam.discord.phoenix.Gates
-import app.reseam.discord.phoenix.Phoenix
 import app.reseam.discord.phoenix.WireValue
 import app.reseam.discord.phoenix.WireWriter
 import app.reseam.discord.phoenix.wire
@@ -18,8 +17,6 @@ import java.util.concurrent.CopyOnWriteArrayList
 object Views {
     private class Edit(val match: ViewMatch, val enabled: () -> Boolean, val edit: View.() -> Unit)
 
-    private class Listener(val match: ViewMatch, val event: String, val enabled: () -> Boolean, val handler: (View, WireValue) -> Boolean)
-
     private class Scroll(val match: ViewMatch, val enabled: () -> Boolean, val edit: (View, WireValue) -> WireValue?)
 
     private class Insert(val anchor: ViewMatch, val enabled: () -> Boolean, val parent: (View) -> View, val build: (View) -> Copy?)
@@ -27,13 +24,10 @@ object Views {
     private val edits = CopyOnWriteArrayList<Edit>()
     private val inserts = CopyOnWriteArrayList<Insert>()
     private val scrolls = CopyOnWriteArrayList<Scroll>()
-    private val listeners = CopyOnWriteArrayList<Listener>()
-
-    @Volatile private var sender: ((ByteArray) -> Unit)? = null
-    private val unsent = mutableListOf<ByteArray>()
     @Volatile private var renderer: ((ByteArray) -> Unit)? = null
     private val tree = ViewTree()
-    private val copies = ViewCopies(tree) { view -> listeners.filter { it.enabled() && it.match.matches(view) }.map { it.event }.distinct() }
+    private val input = ViewInput(tree)
+    private val copies = ViewCopies(tree, input::handled)
 
     @Volatile private var stale = false
 
@@ -69,19 +63,17 @@ object Views {
     }
 
     // A handler returns false to take the event, so Phoenix never sees it.
-    fun on(match: ViewMatch, event: String, handler: (View, WireValue) -> Boolean) {
-        listeners += Listener(match, event, Gates.current(), handler)
-    }
+    fun on(match: ViewMatch, event: String, handler: (View, WireValue) -> Boolean) = input.on(match, event, Gates.current(), handler)
 
     fun on(component: Component, event: String, handler: (View, key: String, WireValue) -> Boolean) =
         on(component.match, event) { view, value -> component.keyOf(view)?.let { handler(view, it, value) } ?: true }
 
-    fun send(view: View, event: String, value: WireValue = WireValue.Record()) =
-        send(EventBatch(listOf(ViewEvent(view.id, Phoenix.props.id(event), value).encode())).encode())
-
-    // Java tells Phoenix's dispatch handle only with its first event, so earlier sends wait for it.
     @Synchronized
-    private fun send(frame: ByteArray) = sender?.invoke(frame) ?: run { unsent += frame }
+    fun send(view: View, event: String, value: WireValue = WireValue.Record()) = input.send(view, event, value)
+
+    // Sends the event the way the user makes it, so a handler can take it before Phoenix sees it.
+    @Synchronized
+    fun emit(view: View, event: String, value: WireValue = WireValue.Record()) = input.emit(view, event, value)
 
     // Runs one of the view's accessibility actions, as a screen reader would.
     fun perform(view: View, action: String) = send(view, "accessibilityAction", record("name" to wire(action)))
@@ -91,11 +83,7 @@ object Views {
 
     // [send] must not run the frame inside a render, which can call it.
     @Synchronized
-    fun connect(send: (ByteArray) -> Unit) {
-        sender = send
-        unsent.forEach(send)
-        unsent.clear()
-    }
+    fun connect(send: (ByteArray) -> Unit) = input.connect(send)
 
     // [render] hands a batch to Java the way Phoenix does, outside any render.
     fun connectRenderer(render: (ByteArray) -> Unit) {
@@ -104,20 +92,7 @@ object Views {
 
     // The events in [frame] that no handler takes, or null when none are left.
     @Synchronized
-    fun dispatch(frame: ByteArray): ByteArray? {
-        val batch = EventBatch.parse(frame) ?: return frame
-        val kept = batch.elements.filter { element ->
-            val event = ViewEvent.parse(element) ?: return@filter true
-            val view = tree.nodes[event.node]?.let { View(tree, it) } ?: return@filter true
-            val name = Phoenix.props.name(event.event)
-            listeners.filter { it.event == name && it.enabled() && it.match.matches(view) }.all { it.handler(view, event.value) }
-        }
-        return when (kept.size) {
-            batch.elements.size -> frame
-            0 -> null
-            else -> EventBatch(kept).encode()
-        }
-    }
+    fun dispatch(frame: ByteArray): ByteArray? = input.dispatch(frame)
 
     // For a new guest, which builds its views anew.
     @Synchronized

@@ -74,6 +74,24 @@ class ViewsTest {
     }
 
     @Test
+    fun `an emitted event reaches Phoenix only when no handler takes it`() {
+        Phoenix.install(positional(1 to "@http"), arrayOf("accessibilityId", "hidden", "text", "press"))
+        val ops = WireWriter().apply {
+            u8(1)
+            op(ViewOp.Create(30, "view", mapOf(0 to wire("alert-action:yes"))))
+            op(ViewOp.Create(31, "view", mapOf(0 to wire("alert-action:no"))))
+        }.bytes()
+        Views.render(ops, ops.size)
+        Views.on(view { accessibilityId("alert-action:yes") }, "press") { _, _ -> false }
+        val sent = mutableListOf<ByteArray>()
+        Views.connect { sent += it }
+
+        Views.all(view { accessibilityIdStartingWith("alert-action:") }).sortedBy { it.id }.forEach { Views.emit(it, "press") }
+
+        assertEquals(listOf(31), sent.map { ViewEvent.parse(EventBatch.parse(it)!!.elements.single())!!.node })
+    }
+
+    @Test
     fun `an append builds copies without Discord's ids or unhandled events once its data is ready`() {
         Phoenix.install(positional(1 to "@http"), arrayOf("accessibilityId", "hidden", "text", "on"))
         Views.on(view { text("Owner") }, "press") { _, _ -> false }
