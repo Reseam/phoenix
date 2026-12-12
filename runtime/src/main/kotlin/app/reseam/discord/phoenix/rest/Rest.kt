@@ -7,10 +7,8 @@ import app.reseam.discord.phoenix.Gates
 import app.reseam.discord.phoenix.host.Host
 import app.reseam.discord.phoenix.host.Networking
 import app.reseam.discord.phoenix.host.event.Http
-import app.reseam.discord.phoenix.host.respond
 import java.io.IOException
 import java.net.URI
-import java.net.URLDecoder
 import java.net.URLEncoder
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
@@ -19,28 +17,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 import org.json.JSONObject
 import org.json.JSONTokener
 
-private val API_PATH = Regex("^/api(?:/v\\d+)?(/.*)$")
 private val API_URL = Regex("^(https://[^/]+/api(?:/v\\d+)?)/")
 private val PLACEHOLDER = Regex("\\{[^}]+\\}")
 
-private fun segments(path: String) = path.split('/').drop(1)
-
 private fun json(payload: ByteArray): Any = JSONTokener(String(payload, Charsets.UTF_8)).nextValue()
-
-open class Route<T : RestRequest, R>(
-    val method: String,
-    val path: String,
-    internal val view: (Networking.Request) -> T,
-    internal val read: (Any) -> R,
-) {
-    internal val key get() = "$method $path"
-}
-
-class RestResponse<R> internal constructor(val status: Int, private val json: Any, read: (Any) -> R) {
-    val body: R by lazy { read(json) }
-
-    internal fun encoded() = json.toString().toByteArray()
-}
 
 private class Template(val key: String) {
     val method = key.substringBefore(' ')
@@ -53,49 +33,19 @@ private class Template(val key: String) {
     val literals = segments.joinToString("") { if (it.startsWith("{")) "0" else "1" }
 }
 
-abstract class RestRequest(val request: Networking.Request) {
-    private val uri = URI(request.url)
-    private val segments = segments(API_PATH.matchEntire(uri.rawPath)!!.groupValues[1])
-    private val parameters by lazy {
-        uri.rawQuery.orEmpty().split('&').filter(String::isNotEmpty).groupBy(
-            { decode(it.substringBefore('=')) },
-            { decode(it.substringAfter('=', "")) },
-        )
-    }
-    private var body: JSONObject? = null
-
-    protected val json: JSONObject
-        get() = body ?: (if (request.payload.isEmpty()) JSONObject() else JSONObject(String(request.payload, Charsets.UTF_8))).also { body = it }
-
-    protected fun segment(index: Int) = decode(segments[index])
-
-    protected fun query(name: String): String? = parameters[name]?.firstOrNull()
-
-    protected fun queryAll(name: String): List<String> = parameters[name].orEmpty()
-
-    protected fun required(name: String): String = query(name) ?: error("the request has no $name query parameter")
-
-    fun respond(status: Int, body: JSONObject? = null) =
-        request.respond(status, body?.toString()?.toByteArray() ?: ByteArray(0))
-
-    internal fun commit() {
-        body?.let { request.payload = it.toString().toByteArray() }
-    }
-
-    private fun decode(text: String) = URLDecoder.decode(text, "UTF-8")
-}
-
 object Rest {
     private class Handler(val route: Route<*, *>, val run: (RestRequest) -> Boolean)
 
-    private class Responder(val route: Route<*, *>, val run: (RestResponse<*>) -> Unit)
+    private class Responder(val route: Route<*, *>, val run: (Networking.Request, RestResponse<*>) -> Unit)
+
+    private class Awaited(val key: String, val request: Networking.Request)
 
     private val handlers = CopyOnWriteArrayList<Handler>()
     private val responders = CopyOnWriteArrayList<Responder>()
     private val installed = AtomicBoolean()
     private val templates by lazy { ROUTE_TEMPLATES.map(::Template) }
 
-    private val awaiting = ConcurrentHashMap<Int, String>()
+    private val awaiting = ConcurrentHashMap<Int, Awaited>()
 
     // Discord's own API base and headers, from the last API request it sent.
     @Volatile private var api: Pair<String, List<Pair<String, String>>>? = null
@@ -111,10 +61,16 @@ object Rest {
 
     fun <T : RestRequest> answer(route: Route<T, *>, answer: (T) -> Unit) = on(route) { answer(it); false }
 
+    fun <R> onResponse(route: Route<*, R>, handler: (RestResponse<R>) -> Unit) = respondTo(route) { _, response -> handler(response) }
+
+    // [handler] also gets the request the response answers, as the route types it.
+    fun <T : RestRequest, R> onResponse(route: Route<T, R>, handler: (T, RestResponse<R>) -> Unit) =
+        respondTo(route) { request, response -> handler(route.view(request), response) }
+
     @Suppress("UNCHECKED_CAST")
-    fun <R> onResponse(route: Route<*, R>, handler: (RestResponse<R>) -> Unit) {
+    private fun <R> respondTo(route: Route<*, R>, handler: (Networking.Request, RestResponse<R>) -> Unit) {
         val enabled = Gates.current()
-        responders += Responder(route) { if (enabled()) handler(it as RestResponse<R>) }
+        responders += Responder(route) { request, response -> if (enabled()) handler(request, response as RestResponse<R>) }
     }
 
     /**
@@ -153,7 +109,7 @@ object Rest {
         val path = API_PATH.matchEntire(URI(request.url).rawPath)?.groupValues?.get(1) ?: return true
         val segments = segments(path)
         val route = templates.filter { it.matches(request.method, segments) }.maxByOrNull { it.literals } ?: return true
-        if (responders.any { it.route.key == route.key }) awaiting[request.id] = route.key
+        if (responders.any { it.route.key == route.key }) awaiting[request.id] = Awaited(route.key, request)
         val registered = handlers.filter { it.route.key == route.key }
         if (registered.isEmpty()) return true
         val typed = registered.first().route.view(request)
@@ -163,12 +119,11 @@ object Rest {
     }
 
     private fun respond(http: Http) {
-        val key = awaiting.remove(http.id) ?: return
+        val awaited = awaiting.remove(http.id) ?: return
         if (http.payload.isEmpty()) return
-        val registered = responders.filter { it.route.key == key }
-        val route = registered.first().route
-        val response = RestResponse(http.status, json(http.payload), route.read)
-        registered.forEach { it.run(response) }
+        val registered = responders.filter { it.route.key == awaited.key }
+        val response = RestResponse(http.status, json(http.payload), registered.first().route.read)
+        registered.forEach { it.run(awaited.request, response) }
         http.payload = response.encoded()
     }
 }

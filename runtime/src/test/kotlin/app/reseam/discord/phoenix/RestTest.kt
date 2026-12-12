@@ -98,6 +98,17 @@ class RestTest {
     }
 
     @Test
+    fun `a response handler reads the request it answers`() {
+        val asked = mutableListOf<String>()
+        Rest.onResponse(ListMessages) { request, _ -> if (request.channelId == "8") asked += "${request.after} ${request.limit}" }
+        assertNotNull(Host.invoke(request("GET", "https://discord.com/api/v9/channels/8/messages?limit=25&after=3")))
+
+        Host.deliver(HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(5), 430 to wire(200))), "[]".toByteArray()).encode())
+        Host.delivered()
+        assertEquals(listOf("3 25"), asked)
+    }
+
+    @Test
     fun `a request of our own goes out like Discord's and its response never reaches Phoenix`() {
         val auth = listOf("Authorization" to "token")
         Host.invoke(request("GET", "https://discord.com/api/v9/users/@me", headers = auth))
