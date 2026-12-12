@@ -6,10 +6,12 @@ package app.reseam.discord.phoenix
 import app.reseam.discord.phoenix.host.Host
 import app.reseam.discord.phoenix.host.Networking
 import app.reseam.discord.phoenix.rest.AcknowledgeMessage
+import app.reseam.discord.phoenix.rest.DeleteMessage
 import app.reseam.discord.phoenix.rest.GetCurrentUser
 import app.reseam.discord.phoenix.rest.GetGuild
 import app.reseam.discord.phoenix.rest.GetUser
 import app.reseam.discord.phoenix.rest.ListMessages
+import app.reseam.discord.phoenix.rest.ModifyUserSettingsProto
 import app.reseam.discord.phoenix.rest.Rest
 import app.reseam.discord.phoenix.rest.TriggerTypingIndicator
 import kotlin.test.BeforeTest
@@ -124,5 +126,34 @@ class RestTest {
         val reply = HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(own.id), 430 to wire(200))), """{"owner_id":"7"}""".toByteArray())
         assertNull(Host.deliver(reply.encode()))
         assertEquals("7", guild.get().body.ownerId)
+    }
+
+    @Test
+    fun `a request of our own without a body completes on an empty response`() {
+        Host.invoke(request("GET", "https://discord.com/api/v9/users/@me", headers = listOf("Authorization" to "token", "Content-Type" to "application/json")))
+
+        val deleted = Rest.send(DeleteMessage, "7", "9")
+
+        val own = HostFrame.parse(called.single())!!.let { Networking.Request(it.record(), it.body) }
+        assertEquals("DELETE" to "https://discord.com/api/v9/channels/7/messages/9", own.method to own.url)
+        assertEquals(listOf("Authorization" to "token"), own.headers)
+        assertNull(Host.deliver(HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(own.id), 430 to wire(204))), ByteArray(0)).encode()))
+        assertEquals(204, deleted.get().status)
+    }
+
+    @Test
+    fun `a request of our own with a body carries it as JSON`() {
+        Host.invoke(request("GET", "https://discord.com/api/v9/users/@me", headers = listOf("Authorization" to "token", "Content-Type" to "text/plain")))
+
+        val settings = Rest.send(ModifyUserSettingsProto, ModifyUserSettingsProto.Body().apply { settings = "CgA=" }, "2")
+
+        val own = HostFrame.parse(called.single())!!.let { Networking.Request(it.record(), it.body) }
+        assertEquals("PATCH" to "https://discord.com/api/v9/users/@me/settings-proto/2", own.method to own.url)
+        assertEquals(listOf("Authorization" to "token", "Content-Type" to "application/json"), own.headers)
+        assertEquals("""{"settings":"CgA="}""", String(own.payload))
+
+        val reply = HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(own.id), 430 to wire(200))), """{"settings":"CgA="}""".toByteArray())
+        assertNull(Host.deliver(reply.encode()))
+        assertEquals("CgA=", settings.get().body.settings)
     }
 }

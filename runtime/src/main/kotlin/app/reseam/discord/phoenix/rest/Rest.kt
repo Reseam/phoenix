@@ -7,6 +7,7 @@ import app.reseam.discord.phoenix.Gates
 import app.reseam.discord.phoenix.host.Host
 import app.reseam.discord.phoenix.host.Networking
 import app.reseam.discord.phoenix.host.event.Http
+import app.reseam.discord.phoenix.json.DiscordObject
 import java.io.IOException
 import java.net.URI
 import java.net.URLEncoder
@@ -19,8 +20,10 @@ import org.json.JSONTokener
 
 private val API_URL = Regex("^(https://[^/]+/api(?:/v\\d+)?)/")
 private val PLACEHOLDER = Regex("\\{[^}]+\\}")
+private const val CONTENT_TYPE = "Content-Type"
 
-private fun json(payload: ByteArray): Any = JSONTokener(String(payload, Charsets.UTF_8)).nextValue()
+// A response without content, such as a 204, reads as JSON null.
+private fun json(payload: ByteArray): Any = if (payload.isEmpty()) JSONObject.NULL else JSONTokener(String(payload, Charsets.UTF_8)).nextValue()
 
 private class Template(val key: String) {
     val method = key.substringBefore(' ')
@@ -79,12 +82,31 @@ object Rest {
      */
     fun <R> get(route: Route<*, R>, vararg path: String, query: Map<String, String> = emptyMap()): CompletableFuture<RestResponse<R>> {
         require(route.method == "GET") { "${route.key} is not a GET" }
-        val (base, headers) = api ?: error("Discord has sent no API request yet")
+        return send(route, path, query, null)
+    }
+
+    /** Sends a request of our own with a JSON [body], such as a PATCH, the same way as [get]. */
+    fun <R> send(route: Route<*, R>, body: DiscordObject, vararg path: String, query: Map<String, String> = emptyMap()): CompletableFuture<RestResponse<R>> {
+        require(route.method != "GET") { "${route.key} takes no body" }
+        return send(route, path, query, body)
+    }
+
+    /** Sends a request of our own without a body, such as a DELETE, the same way as [get]. */
+    fun <R> send(route: Route<*, R>, vararg path: String, query: Map<String, String> = emptyMap()): CompletableFuture<RestResponse<R>> {
+        require(route.method != "GET") { "${route.key} is a GET" }
+        return send(route, path, query, null)
+    }
+
+    private fun <R> send(route: Route<*, R>, path: Array<out String>, query: Map<String, String>, body: DiscordObject?): CompletableFuture<RestResponse<R>> {
+        val (base, discordHeaders) = api ?: error("Discord has sent no API request yet")
         val values = path.iterator()
         val url = base + PLACEHOLDER.replace(route.path) { URLEncoder.encode(values.next(), "UTF-8") } +
             query.entries.joinToString("&", prefix = if (query.isEmpty()) "" else "?") { (name, value) -> "$name=${URLEncoder.encode(value, "UTF-8")}" }
+        val headers = discordHeaders.filterNot { it.first.equals(CONTENT_TYPE, ignoreCase = true) } +
+            listOfNotNull((CONTENT_TYPE to "application/json").takeIf { body != null })
+        val payload = body?.json?.toString()?.toByteArray() ?: ByteArray(0)
         val response = CompletableFuture<RestResponse<R>>()
-        Host.request(Networking.Request, Http, Http::id, { id -> Networking.Request(id, "GET", url, headers) }) { http ->
+        Host.request(Networking.Request, Http, Http::id, { id -> Networking.Request(id, route.method, url, headers, payload = payload) }) { http ->
             if (http.error == null && http.status in 200..299) {
                 response.complete(RestResponse(http.status, json(http.payload), route.read))
             } else {
