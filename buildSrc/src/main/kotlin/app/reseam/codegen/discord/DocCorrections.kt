@@ -26,6 +26,12 @@ internal val ERRATA = mapOf(
     "array[subblock](#subblock-structure) object]" to "array[[subblock](#subblock-structure) object]",
 )
 
+// Response fields the pinned docs name differently from what Discord sends, by route and documented name.
+internal val RESPONSE_FIELD_ERRATA = mapOf(
+    // Discord's own client reads the redirect from `location`.
+    "POST /oauth2/authorize" to mapOf("url" to "location"),
+)
+
 // Definitions the docs give the same name on one page, by section, with the name each takes.
 internal val RENAMES = mapOf(
     "resources/safety-hub#appeal-status" to "AppealStatusType",

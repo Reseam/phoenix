@@ -40,7 +40,8 @@ private fun DocReader.route(name: String, section: Section): RestRoute {
     val query = (parts["Query String Params"] ?: parts["Query String Parameters"])?.let(::fields).orEmpty()
     val body = (parts["JSON Params"] ?: parts["JSON/Form Params"])?.let(::fields)
     if ("Form Params" in parts) untyped += "route $name: a form body"
-    val response = parts["Response Body"]?.let(::fields)
+    val renamed = RESPONSE_FIELD_ERRATA["${header.method} ${header.url}"].orEmpty()
+    val response = parts["Response Body"]?.let(::fields)?.map { it.copy(wireName = renamed[it.wireName] ?: it.wireName) }
     return RestRoute(name, header.method, header.url, query, body, response, if (response == null) returns(name, section) else null)
 }
 
