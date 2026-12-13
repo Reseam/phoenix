@@ -9,6 +9,8 @@ import app.reseam.discord.phoenix.ui.ViewOp
 import app.reseam.discord.phoenix.ui.Views
 import app.reseam.discord.phoenix.ui.copy
 import app.reseam.discord.phoenix.ui.field
+import app.reseam.discord.phoenix.ui.hidden
+import app.reseam.discord.phoenix.ui.on
 import app.reseam.discord.phoenix.ui.op
 import app.reseam.discord.phoenix.ui.record
 import app.reseam.discord.phoenix.ui.text
@@ -118,6 +120,40 @@ class ViewsTest {
         assertEquals(listOf("Owner", "Created"), added.filterIsInstance<ViewOp.Create>().filter { it.kind == "text" }.map { it.props[2]!!.string() })
         assertEquals(listOf(30), added.filterIsInstance<ViewOp.Children>().map { it.parent }.takeLast(1))
         assertEquals(emptySet(), added.filterIsInstance<ViewOp.Create>().flatMap { it.props.keys }.toSet() intersect setOf(0, 3))
-        assertEquals(listOf("press"), added.filterIsInstance<ViewOp.Update>().single().props[3]!!.list { it.string() })
+        assertEquals(listOf("press"), added.filterIsInstance<ViewOp.Update>().single { 3 in it.props }.props[3]!!.list { it.string() })
     }
+
+    @Test
+    fun `a prop goes back to Phoenix's value once the view stops matching, even through a view inside it`() {
+        Phoenix.install(positional(1 to "@http"), arrayOf("accessibilityId", "hidden", "text"))
+        Views.edit(view { accessibilityId("row-body"); contains(view { text("deleted") }) }) { hidden = true }
+        val ops = WireWriter().apply {
+            u8(1)
+            op(ViewOp.Create(40, "view", mapOf(0 to wire("row-body"), 1 to wire(false))))
+            op(ViewOp.Create(41, "text", mapOf(2 to wire("deleted"))))
+            op(ViewOp.Children(40, listOf(41)))
+        }.bytes()
+        assertEquals(mapOf(1 to wire(true)), viewOps(Views.render(ops, ops.size)).updates(40))
+
+        val reused = WireWriter().apply { u8(1); op(ViewOp.Update(41, mapOf(2 to wire("kept")))) }.bytes()
+        assertEquals(mapOf(1 to wire(false)), viewOps(Views.render(reused, reused.size)).updates(40))
+    }
+
+    @Test
+    fun `an edit reads Phoenix's value of a prop it changes, so it stays in place`() {
+        Phoenix.install(positional(1 to "@http"), arrayOf("accessibilityId", "hidden", "text", "on"))
+        Views.edit(view { accessibilityId("send-button") }) { if ("longPress" !in on.orEmpty()) on = on.orEmpty() + "longPress" }
+        val ops = WireWriter().apply { u8(1); op(ViewOp.Create(50, "view", mapOf(0 to wire("send-button"), 3 to wire(listOf("press"), ::wire)))) }.bytes()
+        assertEquals(listOf("press", "longPress"), viewOps(Views.render(ops, ops.size)).updates(50)[3]!!.list { it.string() })
+
+        val touched = WireWriter().apply { u8(1); op(ViewOp.Update(50, mapOf(2 to wire("Send")))) }.bytes()
+        assertContentEquals(touched, Views.render(touched, touched.size))
+
+        val events = WireWriter().apply { u8(1); op(ViewOp.Update(50, mapOf(3 to wire(listOf("press", "accessibilityTap"), ::wire)))) }.bytes()
+        assertEquals(listOf("press", "accessibilityTap", "longPress"), viewOps(Views.render(events, events.size)).updates(50)[3]!!.list { it.string() })
+    }
+
+    private fun viewOps(batch: ByteArray) = viewOps(batch, batch.size)
+
+    private fun List<ViewOp>.updates(node: Int) = filterIsInstance<ViewOp.Update>().filter { it.node == node }.last().props
 }

@@ -21,7 +21,8 @@ class View internal constructor(private val tree: ViewTree, internal val node: N
 
     val props: Map<String, WireValue> get() = node.props.mapKeys { (id, _) -> Phoenix.props.name(id) ?: "#$id" }
 
-    fun prop(name: String): WireValue? = Phoenix.props.id(name).let { id -> edit?.props?.get(id) ?: node.props[id] }
+    // Phoenix's value of the prop, or this edit's change to it.
+    fun prop(name: String): WireValue? = Phoenix.props.id(name).let { id -> edit?.props?.get(id) ?: node.own(id) }
 
     fun set(name: String, value: WireValue) {
         (edit ?: error("view $id changes only inside an edit")).props[Phoenix.props.id(name)] = value

@@ -12,7 +12,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Java's views as Phoenix builds them. Edits go in as updates after Phoenix's own ops in a batch, so
- * Phoenix's bytes stay as they are and an edit applies again whenever Phoenix sets that view's props.
+ * Phoenix's bytes stay as they are. An edit applies again whenever Phoenix changes the view or a view
+ * inside it, which Phoenix does when it reuses a view for something else, and a prop no edit sets any
+ * more goes back to Phoenix's value.
  */
 object Views {
     private class Edit(val match: ViewMatch, val enabled: () -> Boolean, val edit: View.() -> Unit)
@@ -114,7 +116,7 @@ object Views {
             val ops = viewOps(batch, length)
             val touched = ops.flatMap(tree::apply)
             val rebuild = stale.also { stale = false }
-            val nodes = if (rebuild) tree.nodes.values.toList() else touched.distinct()
+            val nodes = if (rebuild) tree.nodes.values.toList() else tree.withAncestors(touched)
             editScrolls(ops.filterIsInstance<ViewOp.ScrollTo>(), out)
             editProps(nodes, out)
             if (rebuild) copies.dropAll(out)
@@ -136,7 +138,11 @@ object Views {
         val edit = ViewEdit()
         val view = View(tree, node, edit)
         edits.filter { it.enabled() && it.match.matches(view) }.forEach { isolated { it.edit(view) } }
-        val changed = edit.props.filter { (id, value) -> node.props[id] != value }
+        // A prop no edit sets any more goes back to Phoenix's value.
+        val restored = node.replaced.filterKeys { it !in edit.props }.mapValues { it.value ?: WireValue.Null }
+        restored.keys.forEach(node.replaced::remove)
+        edit.props.keys.forEach { id -> if (id !in node.replaced) node.replaced[id] = node.props[id] }
+        val changed = (restored + edit.props).filter { (id, value) -> node.props[id] != value }
         if (changed.isNotEmpty()) tree.emit(ViewOp.Update(node.id, changed), out)
     }
 

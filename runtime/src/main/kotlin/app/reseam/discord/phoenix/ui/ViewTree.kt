@@ -8,8 +8,13 @@ import app.reseam.discord.phoenix.WireWriter
 
 internal class Node(val id: Int, val kind: String) {
     val props = HashMap<Int, WireValue>()
+
+    // Phoenix's own values of the props edits replaced, null where Phoenix never set one.
+    val replaced = HashMap<Int, WireValue?>()
     var children: List<Int> = emptyList()
     var parent: Int? = null
+
+    fun own(id: Int): WireValue? = if (id in replaced) replaced[id] else props[id]
 }
 
 /** Java's view tree as Phoenix builds it, kept from the ops it sends. */
@@ -22,7 +27,10 @@ internal class ViewTree {
             node.props += op.props
             nodes[op.node] = node
         })
-        is ViewOp.Update -> listOfNotNull(nodes[op.node]?.also { it.props += op.props })
+        is ViewOp.Update -> listOfNotNull(nodes[op.node]?.also { node ->
+            node.props += op.props
+            op.props.forEach { (id, value) -> if (id in node.replaced) node.replaced[id] = value }
+        })
         is ViewOp.Children -> adopt(op.parent, op.children)
         is ViewOp.ChildEdits -> adopt(op.parent, edited(nodes[op.parent]?.children.orEmpty(), op.edits))
         is ViewOp.Delete -> emptyList<Node>().also { op.nodes.forEach(nodes::remove) }
@@ -32,7 +40,17 @@ internal class ViewTree {
     // Writes [op] to the batch Java gets and applies it here, for ops of our own.
     fun emit(op: ViewOp, out: WireWriter) {
         out.op(op)
-        apply(op)
+        if (op is ViewOp.Update) nodes[op.node]?.props?.putAll(op.props) else apply(op)
+    }
+
+    // [changed] and the views around them, whose queries can look into what changed.
+    fun withAncestors(changed: List<Node>): List<Node> {
+        val found = LinkedHashSet<Node>()
+        changed.forEach { node ->
+            var next: Node? = node
+            while (next != null && found.add(next)) next = next.parent?.let(nodes::get)
+        }
+        return found.toList()
     }
 
     private fun adopt(parent: Int, children: List<Int>): List<Node> {
