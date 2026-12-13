@@ -14,7 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * Java's views as Phoenix builds them. Edits go in as updates after Phoenix's own ops in a batch, so
  * Phoenix's bytes stay as they are. An edit applies again whenever Phoenix changes the view or a view
  * inside it, which Phoenix does when it reuses a view for something else, and a prop no edit sets any
- * more goes back to Phoenix's value.
+ * more goes back to Phoenix's value. A copy is made again when Phoenix changes the view it was made for.
  */
 object Views {
     private class Edit(val match: ViewMatch, val enabled: () -> Boolean, val edit: View.() -> Unit)
@@ -119,7 +119,7 @@ object Views {
             val nodes = if (rebuild) tree.nodes.values.toList() else tree.withAncestors(touched)
             editScrolls(ops.filterIsInstance<ViewOp.ScrollTo>(), out)
             editProps(nodes, out)
-            if (rebuild) copies.dropAll(out)
+            if (rebuild) copies.dropAll(out) else copies.drop(ops.mapNotNullTo(HashSet()) { (it as? ViewOp.Update)?.node }, out)
             insertCopies(nodes, out)
             copies.keep(out)
         } catch (e: RuntimeException) {

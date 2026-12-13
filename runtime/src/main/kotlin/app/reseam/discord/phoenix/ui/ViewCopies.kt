@@ -32,6 +32,11 @@ internal class ViewCopies(private val tree: ViewTree, private val listens: (View
         inserted.clear()
     }
 
+    // Drops the copies made for [anchors], which Phoenix changed, maybe to show something else.
+    fun drop(anchors: Set<Int>, out: WireWriter) {
+        inserted.entries.removeIf { (key, inserted) -> (key.second in anchors).also { if (it) delete(inserted.copy, out) } }
+    }
+
     // Drops copies whose view or parent is gone and moves the rest back behind Phoenix's children.
     fun keep(out: WireWriter) {
         inserted.entries.removeIf { (key, inserted) ->

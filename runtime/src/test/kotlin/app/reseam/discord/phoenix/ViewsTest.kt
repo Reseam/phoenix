@@ -4,6 +4,7 @@
 package app.reseam.discord.phoenix
 
 import app.reseam.discord.phoenix.ui.EventBatch
+import app.reseam.discord.phoenix.ui.accessibilityId
 import app.reseam.discord.phoenix.ui.ViewEvent
 import app.reseam.discord.phoenix.ui.ViewOp
 import app.reseam.discord.phoenix.ui.Views
@@ -151,6 +152,25 @@ class ViewsTest {
 
         val events = WireWriter().apply { u8(1); op(ViewOp.Update(50, mapOf(3 to wire(listOf("press", "accessibilityTap"), ::wire)))) }.bytes()
         assertEquals(listOf("press", "accessibilityTap", "longPress"), viewOps(Views.render(events, events.size)).updates(50)[3]!!.list { it.string() })
+    }
+
+    @Test
+    fun `an append is made again for what its view shows once Phoenix reuses the view`() {
+        Phoenix.install(positional(1 to "@http"), arrayOf("accessibilityId", "hidden", "text", "on"))
+        val notes = mapOf("1" to "edited once")
+        Views.append(view { accessibilityIdStartingWith("note:") }) { content -> notes[content.accessibilityId!!.removePrefix("note:")]?.let { note -> copy(content) { edit(content) { text = note } } } }
+        val ops = WireWriter().apply {
+            u8(1)
+            op(ViewOp.Create(60, "view", emptyMap()))
+            op(ViewOp.Create(61, "text", mapOf(0 to wire("note:1"), 2 to wire("Hi"))))
+            op(ViewOp.Children(60, listOf(61)))
+        }.bytes()
+        val made = viewOps(Views.render(ops, ops.size)).filterIsInstance<ViewOp.Create>().single { it.props[2] == wire("edited once") }
+
+        val reused = WireWriter().apply { u8(1); op(ViewOp.Update(61, mapOf(0 to wire("note:2"), 2 to wire("Hello")))) }.bytes()
+        val after = viewOps(Views.render(reused, reused.size))
+        assertEquals(listOf(made.node), after.filterIsInstance<ViewOp.Delete>().flatMap { it.nodes })
+        assertEquals(emptyList(), after.filterIsInstance<ViewOp.Create>())
     }
 
     private fun viewOps(batch: ByteArray) = viewOps(batch, batch.size)
