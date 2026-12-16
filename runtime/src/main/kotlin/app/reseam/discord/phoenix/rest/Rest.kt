@@ -125,7 +125,6 @@ object Rest {
     }
 
     private fun dispatch(request: Networking.Request): Boolean {
-        if (Host.isOwn(request.id)) return true
         val base = API_URL.find(request.url)?.groupValues?.get(1) ?: return true
         api = base to request.headers
         val path = API_PATH.matchEntire(URI(request.url).rawPath)?.groupValues?.get(1) ?: return true

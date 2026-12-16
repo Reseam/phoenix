@@ -8,6 +8,7 @@ import app.reseam.discord.phoenix.CALL
 import app.reseam.discord.phoenix.EVENT
 import app.reseam.discord.phoenix.Gates
 import app.reseam.discord.phoenix.HostFrame
+import app.reseam.discord.phoenix.OWN_CALL
 import app.reseam.discord.phoenix.Phoenix
 import app.reseam.discord.phoenix.host.event.Http
 import java.util.concurrent.ConcurrentHashMap
@@ -21,6 +22,7 @@ object Host {
     private val replies = Hooks<HostCall, (HostCall, HostReply) -> Unit>()
     private val events = Hooks<HostEvent, (HostEvent) -> Unit>()
     private val takers = Hooks<HostEvent, (HostEvent) -> Boolean>()
+    private val acknowledged = ConcurrentHashMap.newKeySet<String>()
     private val awaiting = ConcurrentHashMap<String, ConcurrentHashMap<Int, (HostEvent) -> Unit>>()
     private val nextRequest = AtomicInteger(FIRST_OWN_REQUEST)
     private val held = ThreadLocal<MutableList<ByteArray>>()
@@ -33,6 +35,13 @@ object Host {
     }
 
     fun <T : HostCall> edit(method: HostMethod<T>, edit: (T) -> Unit) = on(method) { edit(it); true }
+
+    // For a method that replies at once and sends its result as an event. A taker returns true to send that
+    // event itself: the module never runs the call, and Phoenix still gets the reply.
+    fun <T : HostCall> take(method: HostMethod<T>, taker: (T) -> Boolean) {
+        acknowledged += method.name
+        on(method) { !taker(it) }
+    }
 
     @Suppress("UNCHECKED_CAST")
     fun <T : HostEvent> onEvent(type: HostEventType<T>, handler: (T) -> Unit) {
@@ -54,13 +63,11 @@ object Host {
         takers.add(type.name, type.view) { enabled() && taker(it as T) }
     }
 
-    // Runs [call] in Discord's module, as Phoenix would; what it answers comes back as events.
+    // Runs [call] in Discord's module, past the handlers; what it answers comes back as events.
     fun <T : HostCall> call(method: HostMethod<T>, call: T) {
         val module = Phoenix.bridge.id(method.name.substringBefore('.'))
-        Phoenix.call(HostFrame(CALL, module, Phoenix.bridge.id(method.name), 0, call.record, call.payload).encode())
+        Phoenix.call(HostFrame(CALL, module, Phoenix.bridge.id(method.name), OWN_CALL, call.record, call.payload).encode())
     }
-
-    fun isOwn(request: Int) = request >= FIRST_OWN_REQUEST
 
     /**
      * [call]s what [build] makes for a request id of our own. The [answer] event whose [id] is that
@@ -96,6 +103,10 @@ object Host {
             frame
         }
     }
+
+    // Phoenix's reply to a call [invoke] took.
+    fun taken(frame: ByteArray): ByteArray? =
+        HostFrame.parse(frame)!!.takeIf { Phoenix.bridge.name(it.method) in acknowledged }?.emptyReply()?.encode()
 
     fun reply(frame: ByteArray, reply: ByteArray?): ByteArray? {
         val hooked = replies[HostFrame.callMethod(frame)?.let(Phoenix.bridge::name)] ?: return reply

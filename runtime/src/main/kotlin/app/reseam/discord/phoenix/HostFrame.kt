@@ -4,7 +4,11 @@
 package app.reseam.discord.phoenix
 
 internal const val CALL = 1
+internal const val REPLY = 2
 internal const val EVENT = 3
+
+// Phoenix numbers its calls from 1.
+internal const val OWN_CALL = 0
 
 private const val HEADER = 16
 
@@ -27,6 +31,9 @@ internal class HostFrame(
 
     fun record(): WireValue.Record = if (args.isEmpty()) WireValue.Record() else WireReader(args).value().record()
 
+    // What a module replies when its result follows as an event.
+    fun emptyReply() = HostFrame(REPLY, module, method, call, WireValue.Record(), ByteArray(0))
+
     fun encode(): ByteArray {
         val writer = WireWriter()
         writer.u8(kind)
@@ -42,8 +49,14 @@ internal class HostFrame(
     }
 
     companion object {
-        // The method a call frame names, read without parsing the frame.
-        fun callMethod(bytes: ByteArray): Int? = if (bytes.size < HEADER || bytes[0].toInt() != CALL) null else WireReader(bytes).run { skip(4); u16() }
+        // The method a call of Phoenix's names, read without parsing the frame.
+        fun callMethod(bytes: ByteArray): Int? {
+            if (bytes.size < HEADER || bytes[0].toInt() != CALL) return null
+            val header = WireReader(bytes).apply { skip(4) }
+            val method = header.u16()
+            header.skip(2)
+            return method.takeIf { header.i32() != OWN_CALL }
+        }
 
         fun parse(bytes: ByteArray): HostFrame? {
             if (bytes.size < HEADER || bytes[0] !in 1..4) return null
