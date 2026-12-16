@@ -91,7 +91,7 @@ object Host {
             val typed = hooked.view(call)
             if (!hooked.hooks.all { it(typed) }) return null
             call.encode(typed, unchanged = frame)
-        } catch (e: RuntimeException) {
+        } catch (e: Exception) {
             Log.w("Reseam", "phoenix host: a $name handler failed; running the call unchanged", e)
             frame
         }
@@ -125,13 +125,13 @@ object Host {
     private fun handle(frame: ByteArray): ByteArray? {
         val event = HostFrame.parse(frame)?.takeIf { it.kind == EVENT } ?: return frame
         val name = Phoenix.bridge.name(event.method)
-        takers[name]?.let { hooked -> hooked.view(event).let { typed -> if (hooked.hooks.any { it(typed) }) return null } }
-        val hooked = events[name] ?: return frame
         return try {
+            takers[name]?.let { hooked -> hooked.view(event).let { typed -> if (hooked.hooks.any { it(typed) }) return null } }
+            val hooked = events[name] ?: return frame
             val typed = hooked.view(event)
             hooked.hooks.forEach { it(typed) }
             event.encode(typed, unchanged = frame)
-        } catch (e: RuntimeException) {
+        } catch (e: Exception) {
             Log.w("Reseam", "phoenix host: a $name handler failed; delivering it unchanged", e)
             frame
         }

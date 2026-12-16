@@ -55,7 +55,7 @@ object Gateway {
             // Null and array payloads reach handlers as an empty view.
             val payload = json.optJSONObject("d") ?: JSONObject()
             if (registered.all { it(payload) }) json.toString().toByteArray() else null
-        } catch (e: RuntimeException) {
+        } catch (e: Exception) {
             Log.w("Reseam", "phoenix gateway: a $event handler failed; delivering it unchanged", e)
             frame
         }

@@ -122,7 +122,7 @@ object Views {
             if (rebuild) copies.dropAll(out) else copies.drop(ops.mapNotNullTo(HashSet()) { (it as? ViewOp.Update)?.node }, out)
             insertCopies(nodes, out)
             copies.keep(out)
-        } catch (e: RuntimeException) {
+        } catch (e: Exception) {
             Log.w("Reseam", "phoenix views: cannot read a batch of $length bytes", e)
         }
         return out.bytes()
@@ -157,7 +157,7 @@ object Views {
     // A failing feature leaves the others' edits in the batch.
     private fun <T> isolated(run: () -> T): T? = try {
         run()
-    } catch (e: RuntimeException) {
+    } catch (e: Exception) {
         Log.w("Reseam", "phoenix views: a view edit failed", e)
         null
     }
