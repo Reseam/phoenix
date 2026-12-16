@@ -9,59 +9,12 @@ import app.reseam.discord.phoenix.EVENT
 import app.reseam.discord.phoenix.Gates
 import app.reseam.discord.phoenix.HostFrame
 import app.reseam.discord.phoenix.Phoenix
-import app.reseam.discord.phoenix.WireValue
 import app.reseam.discord.phoenix.host.event.Http
-import app.reseam.discord.phoenix.optional
-import app.reseam.discord.phoenix.put
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
-
-/** A call or event on the host bridge, as a view over its frame's record and the bytes after it. */
-interface HostMessage {
-    val record: WireValue.Record
-
-    var payload: ByteArray
-}
-
-interface HostCall : HostMessage
-
-interface HostEvent : HostMessage {
-    val eventName: String
-}
-
-open class HostMethod<T : HostCall>(val name: String, internal val view: (WireValue.Record, ByteArray) -> T)
-
-open class HostEventType<T : HostEvent>(val name: String, internal val view: (WireValue.Record, ByteArray) -> T)
-
-// The record a module answers a call with, by bridge field name.
-class HostReply internal constructor(internal val record: WireValue.Record) {
-    operator fun get(name: String): WireValue? = record.optional(name)
-
-    operator fun set(name: String, value: WireValue?) = record.put(name, value)
-
-    override fun toString() = record.fields.entries.joinToString { (id, value) -> "${Phoenix.bridge.name(id)}=$value" }
-}
 
 // Phoenix numbers its requests from 1, so ours take ids it never reaches.
 private const val FIRST_OWN_REQUEST = 1 shl 30
-
-// Hooks on one bridge name, which all read its frames through the view the first one registered.
-private class Hooked<V, H>(private val view: (WireValue.Record, ByteArray) -> V) {
-    val hooks = CopyOnWriteArrayList<H>()
-
-    fun view(frame: HostFrame) = view(frame.record(), frame.body)
-}
-
-private class Hooks<V, H> {
-    private val byName = ConcurrentHashMap<String, Hooked<V, H>>()
-
-    fun add(name: String, view: (WireValue.Record, ByteArray) -> V, hook: H) {
-        byName.computeIfAbsent(name) { Hooked(view) }.hooks += hook
-    }
-
-    operator fun get(name: String?) = name?.let(byName::get)
-}
 
 object Host {
     private val calls = Hooks<HostCall, (HostCall) -> Boolean>()
