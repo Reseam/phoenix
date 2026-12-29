@@ -23,7 +23,7 @@ class HostTest {
     private val table = positional(
         2 to "Networking", 168 to "Networking.request", 169 to "Networking.cancel", 170 to "Networking.upload", 52 to "@http",
         417 to "id", 421 to "method", 422 to "url", 423 to "headers", 424 to "responseHeaders", 425 to "redirects", 426 to "access",
-        430 to "status", 431 to "error", 432 to "fileError", 433 to "failure", 999 to "unknown",
+        430 to "status", 431 to "error", 432 to "fileError", 433 to "failure", 1280 to "setCookies", 2118 to "progress", 999 to "unknown",
     )
 
     @BeforeTest

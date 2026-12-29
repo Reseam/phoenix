@@ -39,16 +39,27 @@ internal fun Bridge.callee(method: Method, at: Int, position: Int, key: Key?): C
 
 /**
  * Where [field] is read, when one store outside a constructor writes it, so every read is of what
- * that store keeps. A constructor's store is a capture: each instance holds what its construction passed.
+ * that store keeps. Storing null only clears it. A constructor's store is a capture: each instance holds what its construction passed.
  */
 internal fun readers(field: FieldRef): List<Pair<Method, Int>>? {
-    val sites = methods("readers of ${field.name}") { accesses { owner(field.definingClass); name(field.name); type(field.fieldType) } }.all
-        .map { it.method }.distinctBy { it.descriptor }
-        .flatMap { method -> method.instructions.indices.filter { method.instructions[it].fieldRef == field }.map { method to it } }
-    val writers = sites.filter { (method, at) -> method.instructions[at].opcode == Opcode.IPUT_OBJECT }
+    val sites = accessors(field).flatMap { method -> method.instructions.indices.filter { method.instructions[it].fieldRef == field }.map { method to it } }
+    val writers = sites.filter { (method, at) -> method.instructions[at].opcode == Opcode.IPUT_OBJECT && method.constant(at, method.instructions[at].regA!!) != 0L }
     if (writers.size != 1 || writers.single().first.name == "<init>") return null
     return sites.filter { (method, at) -> method.instructions[at].opcode == Opcode.IGET_OBJECT }
 }
+
+/** Where the value kept under [key] in the map [field] holds is taken out of it. */
+internal fun kept(field: FieldRef, key: String): List<Pair<Method, Int>> = accessors(field).flatMap { method ->
+    method.instructions.indices.filter { at ->
+        val insn = method.instructions[at]
+        insn.methodRef?.name == "get" && insn.methodRef!!.proto == "($OBJECT)$OBJECT" &&
+            insn.invokeRegisters!!.let { (map, name) -> method.from(at, map, Source.Field(field)) && method.constantString(at, name) == key }
+    }.map { method to it }
+}
+
+private fun accessors(field: FieldRef): List<Method> =
+    methods("accessors of ${field.name}") { accesses { owner(field.definingClass); name(field.name); type(field.fieldType) } }.all
+        .map { it.method }.distinctBy { it.descriptor }
 
 // Whether a helper returns an element of the collection the call hands it as register [position], as `getOrNull` does.
 internal fun Bridge.returnsElement(method: Method, at: Int, position: Int): Boolean {

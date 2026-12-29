@@ -41,8 +41,9 @@ internal class ViewPropStructure(bridge: Bridge) {
     private val bytecode = bridge.bytecode
 
     /** The view prop table, whose index is a prop's id in view ops and view records. */
-    // Other initializers name some props too; the table's fills an array of exactly its names.
+    // Other initializers name some props too; the table's fills an array of exactly its names, which the class keeps.
     val table: List<String> = methods("view prop table") { name("<clinit>"); strings("accessibilityId", "swipeStages") }.all
+        .filter { target -> bytecode.findClass(target.method.owner)!!.staticFields.any { it.fieldType == "[$STRING" } }
         .map { target -> target.method.instructions.mapNotNull { it.stringValue } to target.method.arraySize() }
         .asSequence().only("view prop table") { (names, size) -> names.size == size }.first
 
@@ -81,9 +82,11 @@ internal class ViewPropStructure(bridge: Bridge) {
     val reader = reads.values.mapNotNull { it.call?.definingClass }.distinct().asSequence().only("batch reader") { true }
 
     private val readTypes = kinds.values.filterIsInstance<Kind.Read>().map { it.type }.distinct().asSequence()
-    val numberType = readTypes.only("number type", ::isNumber)
-    val recordType = readTypes.only("record type") { isHolder(it, LINKED_HASH_MAP) }
-    val listType = readTypes.only("list type") { isHolder(it, ARRAY_LIST) }
+    val classes = ValueClasses(
+        number = readTypes.only("number type", ::isNumber),
+        record = readTypes.only("record type") { isHolder(it, LINKED_HASH_MAP) },
+        list = readTypes.only("list type") { isHolder(it, ARRAY_LIST) },
+    )
 
     private class Read(val kind: Kind, val call: MethodRef?)
 

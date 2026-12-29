@@ -46,7 +46,7 @@ internal class ViewCopies(private val tree: ViewTree, private val listens: (View
         }
         inserted.values.groupBy({ it.parent }, { it.copy }).forEach { (id, copies) ->
             val parent = tree.nodes.getValue(id)
-            if (parent.children.takeLast(copies.size) != copies) tree.emit(ViewOp.Children(parent.id, parent.children - copies.toSet() + copies), out)
+            if (parent.children.takeLast(copies.size) != copies) tree.emit(ViewOp.Children(parent.id, parent.children.filter { it < FIRST_COPY } + copies), out)
         }
         created.forEach { id ->
             val events = tree.nodes[id]?.let { listens(View(tree, it)) }.orEmpty()
@@ -70,7 +70,7 @@ internal class ViewCopies(private val tree: ViewTree, private val listens: (View
     // Java drops a deleted view's subtree with it, so only the mirror lists the subtree.
     private fun delete(copy: Int, out: WireWriter) {
         out.op(ViewOp.Delete(listOf(copy)))
-        tree.apply(ViewOp.Delete(subtree(copy)))
+        subtree(copy).forEach(tree.nodes::remove)
     }
 
     private fun subtree(id: Int): List<Int> = listOf(id) + tree.nodes[id]?.children.orEmpty().flatMap(::subtree)

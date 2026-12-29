@@ -17,7 +17,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * more goes back to Phoenix's value. A copy is made again when Phoenix changes the view it was made for.
  */
 object Views {
-    private class Edit(val match: ViewMatch, val enabled: () -> Boolean, val edit: View.() -> Unit)
+    private class Edit(val match: ViewMatch, val around: ViewMatch?, val enabled: () -> Boolean, val edit: View.() -> Unit)
 
     private class Scroll(val match: ViewMatch, val enabled: () -> Boolean, val edit: (View, WireValue) -> WireValue?)
 
@@ -33,8 +33,9 @@ object Views {
 
     @Volatile private var stale = false
 
-    fun edit(match: ViewMatch, edit: View.() -> Unit) {
-        edits += Edit(match, Gates.current(), edit)
+    // An edit that also reads the views beside it names the view [around] them, and runs again when anything in that changes.
+    fun edit(match: ViewMatch, around: ViewMatch? = null, edit: View.() -> Unit) {
+        edits += Edit(match, around, Gates.current(), edit)
     }
 
     // Edits each view of [component] knowing what it shows.
@@ -99,7 +100,7 @@ object Views {
     // For a new guest, which builds its views anew.
     @Synchronized
     fun reset() {
-        tree.nodes.clear()
+        tree.clear()
         copies.clear()
     }
 
@@ -115,10 +116,11 @@ object Views {
         try {
             val ops = viewOps(batch, length)
             val touched = ops.flatMap(tree::apply)
+            if (ViewOp.Root(NO_VIEW) in ops) copies.clear()
             val rebuild = stale.also { stale = false }
             val nodes = if (rebuild) tree.nodes.values.toList() else tree.withAncestors(touched)
             editScrolls(ops.filterIsInstance<ViewOp.ScrollTo>(), out)
-            editProps(nodes, out)
+            editProps(if (rebuild) nodes else nodes + beside(nodes), out)
             if (rebuild) copies.dropAll(out) else copies.drop(ops.mapNotNullTo(HashSet()) { (it as? ViewOp.Update)?.node }, out)
             insertCopies(nodes, out)
             copies.keep(out)
@@ -126,6 +128,15 @@ object Views {
             Log.w("Reseam", "phoenix views: cannot read a batch of $length bytes", e)
         }
         return out.bytes()
+    }
+
+    // The views whose edits read what changed in [changed] without being part of it.
+    private fun beside(changed: List<Node>): Collection<Node> {
+        val reaching = edits.filter { it.around != null && it.enabled() }
+        if (reaching.isEmpty()) return emptyList()
+        return changed.map { View(tree, it) }
+            .flatMap { view -> reaching.filter { it.around!!.matches(view) }.flatMap { view.findAll(it.match) } }
+            .mapTo(LinkedHashSet()) { it.node } - changed.toSet()
     }
 
     private fun editScrolls(scrollTos: List<ViewOp.ScrollTo>, out: WireWriter) = scrollTos.forEach { scroll ->

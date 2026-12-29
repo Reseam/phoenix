@@ -32,7 +32,7 @@ class RestTest {
         Phoenix.install(
             positional(
                 2 to "Networking", 168 to "Networking.request", 52 to "@http", 417 to "id", 421 to "method", 422 to "url", 423 to "headers", 424 to "responseHeaders",
-                425 to "redirects", 426 to "access", 430 to "status", 431 to "error", 432 to "fileError", 433 to "failure",
+                425 to "redirects", 426 to "access", 430 to "status", 431 to "error", 432 to "fileError", 433 to "failure", 1280 to "setCookies", 2118 to "progress",
             ),
             emptyArray(),
         )

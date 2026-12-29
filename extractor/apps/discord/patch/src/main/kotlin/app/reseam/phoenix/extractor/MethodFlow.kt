@@ -55,9 +55,16 @@ private fun Method.entryRegister(index: Int, register: Int, seen: MutableSet<Pai
         .distinct().singleOrNull()
 }
 
-/** The constant [register] holds at [index], when only one constant reaches it. */
+/** The constant [register] holds at [index], when only that constant reaches it. */
 internal fun Method.constant(index: Int, register: Int): Long? =
-    origins(index, register).map { instructions[it] }.singleOrNull()?.takeIf { it.opcode in CONSTANTS }?.literal
+    origins(index, register).map { instructions[it] }.singleOrNull()?.takeIf { it.opcode in CONSTANTS && !mayBeEntry(index, register, mutableSetOf()) }?.literal
+
+// Whether the value in [register] at [index] may be one the method was entered with, past any moves.
+private fun Method.mayBeEntry(index: Int, register: Int, seen: MutableSet<Pair<Int, Int>>): Boolean {
+    if (!seen.add(index to register)) return false
+    val writers = writers(index, register) ?: return false
+    return writers.fromEntry || writers.indices.any { instructions[it].opcode in MOVES && mayBeEntry(it, instructions[it].regB!!, seen) }
+}
 
 /** The call whose result a `move-result` at [index] takes. */
 internal fun Method.producer(index: Int): Instruction? =

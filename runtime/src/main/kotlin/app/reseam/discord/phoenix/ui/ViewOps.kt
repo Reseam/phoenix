@@ -10,7 +10,7 @@ import app.reseam.discord.phoenix.WireWriter
 private const val WIRE_VERSION = 1
 
 private enum class OpCode {
-    CREATE, UPDATE, CHILDREN, DELETE, ROOT, FOCUS, SCROLL_TO, REQUEST_FRAME, MOTION, CHILD_EDITS;
+    CREATE, UPDATE, CHILDREN, DELETE, ROOT, FOCUS, SCROLL_TO, REQUEST_FRAME, MOTION, CHILD_EDITS, REVIVE, HANDED_ON;
 
     companion object {
         fun of(code: Int) = entries.getOrNull(code - 1) ?: error("unknown view op $code")
@@ -30,6 +30,12 @@ internal sealed interface ViewOp {
 
     data class Delete(val nodes: List<Int>) : ViewOp
 
+    // Brings back the views a delete of [node] named while Java still plays their exit.
+    data class Revive(val node: Int) : ViewOp
+
+    // Java shows [node], or drops every view it holds when that is none.
+    data class Root(val node: Int) : ViewOp
+
     class ScrollTo(val node: Int, val request: WireValue) : ViewOp
 }
 
@@ -46,8 +52,10 @@ internal fun viewOps(batch: ByteArray, length: Int): List<ViewOp> = buildList {
                 OpCode.CHILDREN -> add(ViewOp.Children(i32(), ints()))
                 OpCode.DELETE -> add(ViewOp.Delete(ints()))
                 OpCode.CHILD_EDITS -> add(ViewOp.ChildEdits(i32(), List(count()) { ChildEdit(i32(), i32(), ints()) }))
+                OpCode.REVIVE -> add(ViewOp.Revive(i32()))
+                OpCode.ROOT -> add(ViewOp.Root(i32()))
                 OpCode.MOTION -> skipInts()
-                OpCode.ROOT -> skip(4)
+                OpCode.HANDED_ON -> { skip(4); skipInts() }
                 OpCode.FOCUS -> if (u8() != 0) skip(4)
                 OpCode.SCROLL_TO -> add(ViewOp.ScrollTo(i32(), value()))
                 OpCode.REQUEST_FRAME -> Unit
@@ -73,6 +81,8 @@ internal fun WireWriter.op(op: ViewOp) {
             op.edits.forEach { i32(it.keep); i32(it.skip); ints(it.inserted) }
         }
         is ViewOp.Delete -> { code(OpCode.DELETE); ints(op.nodes) }
+        is ViewOp.Revive -> { code(OpCode.REVIVE); i32(op.node) }
+        is ViewOp.Root -> { code(OpCode.ROOT); i32(op.node) }
         is ViewOp.ScrollTo -> { code(OpCode.SCROLL_TO); i32(op.node); value(op.request) }
     }
 }
@@ -92,5 +102,8 @@ private fun WireWriter.props(props: Map<Int, WireValue>) {
 private fun WireReader.props(): Map<Int, WireValue> = buildMap { repeat(u16()) { put(u16(), value()) } }
 
 private fun WireReader.ints(): List<Int> = List(count()) { i32() }
+
+// What a root op names to drop every view.
+internal const val NO_VIEW = 0
 
 internal fun emptyViewBatch() = byteArrayOf(WIRE_VERSION.toByte())

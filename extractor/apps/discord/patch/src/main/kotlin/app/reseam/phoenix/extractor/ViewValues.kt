@@ -14,9 +14,6 @@ import app.reseam.patch.dex.regB
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.types.FieldRef
 
-internal const val STRING = "Ljava/lang/String;"
-internal const val OBJECT = "Ljava/lang/Object;"
-private val BOXES = setOf("Ljava/lang/Number;", "Ljava/lang/Integer;", "Ljava/lang/Long;", "Ljava/lang/Double;", "Ljava/lang/Float;")
 internal val FRAMEWORK = listOf("Ljava/", "Landroid/", "Landroidx/", "Lkotlin/")
 
 /**
@@ -27,9 +24,7 @@ internal val FRAMEWORK = listOf("Ljava/", "Landroid/", "Landroidx/", "Lkotlin/")
  */
 internal class ViewValues(
     private val bridge: Bridge,
-    private val numberType: String,
-    private val recordType: String,
-    private val listType: String,
+    private val classes: ValueClasses,
     private val ids: Map<String, Int>,
 ) {
     private val bytecode = bridge.bytecode
@@ -67,25 +62,26 @@ internal class ViewValues(
 
     private fun use(method: Method, at: Int, value: Source, key: Key?, where: String): List<WireType> {
         val insn = method.instructions[at]
-        if (insn.opcode == Opcode.INSTANCE_OF && method.from(at, insn.regB!!, value)) return listOfNotNull(checked(insn.typeRef!!))
-        if (insn.opcode == Opcode.CHECK_CAST && method.from(at, insn.regA!!, value)) return listOfNotNull(checked(insn.typeRef!!))
+        if (insn.opcode == Opcode.INSTANCE_OF && method.from(at, insn.regB!!, value)) return listOfNotNull(classes.typeOf(insn.typeRef!!))
+        if (insn.opcode == Opcode.CHECK_CAST && method.from(at, insn.regA!!, value)) return listOfNotNull(classes.typeOf(insn.typeRef!!))
         if (insn.opcode == Opcode.IPUT_OBJECT && method.from(at, insn.regA!!, value)) return stored(insn.fieldRef!!, where)
         // A list's backing collection, read directly: its elements are what is taken out of it.
-        if (insn.opcode == Opcode.IGET_OBJECT && insn.fieldRef?.definingClass == listType && method.from(at, insn.regB!!, value)) {
+        if (insn.opcode == Opcode.IGET_OBJECT && insn.fieldRef?.definingClass == classes.list && method.from(at, insn.regB!!, value)) {
             return listOf(WireType.ListOf(taken(method, at, Source.Result(at), key, where)))
         }
         val ref = insn.methodRef ?: return emptyList()
         val args = insn.invokeRegisters ?: return emptyList()
         val positions = args.indices.filter { method.from(at, args[it], value) }
         if (positions.isEmpty()) return emptyList()
-        val owned = ref.definingClass in setOf(numberType, recordType, listType) || ref.definingClass in BOXES
+        val owned = classes.own(ref.definingClass)
         // These types read the value only where they take it as themselves; a record's setter takes any object and stores it.
         if (owned && positions.none { method.takesAsOwner(at, it) }) return emptyList()
+        if (ref.name == "put" && positions == listOf(2) && key != null && method.from(at, args[1], key.holder)) return put(method, at, key, where)
         val result = Source.Result(at + 1)
         return when (ref.definingClass) {
-            numberType, in BOXES -> listOfNotNull(number(ref.proto).takeIf { ref.name.endsWith("Value") || ref.definingClass == numberType })
-            recordType -> listOf(WireType.Record(listOfNotNull(field(method, at, ref.proto, result, key, where))))
-            listType -> listOfNotNull(element(method, at, ref.proto, result, key, where)?.let(WireType::ListOf))
+            classes.number, in NUMBER_BOXES -> listOfNotNull(number(ref.proto).takeIf { ref.name.endsWith("Value") || ref.definingClass == classes.number })
+            classes.record -> listOf(WireType.Record(listOfNotNull(field(method, at, ref.proto, result, key, where))))
+            classes.list -> listOfNotNull(element(method, at, ref.proto, result, key, where)?.let(WireType::ListOf))
             else -> if (FRAMEWORK.any(ref.definingClass::startsWith)) listOfNotNull(method.compared(at, args, positions)) else positions.flatMap { helper(method, at, it, key, where) }
         }
     }
@@ -106,17 +102,6 @@ internal class ViewValues(
             }
         }.distinct().reduceOrNull(::merge) ?: WireType.Dynamic
 
-    private fun checked(type: String): WireType? = when (type) {
-        "Ljava/lang/Boolean;" -> WireType.Scalar.BOOLEAN
-        STRING -> WireType.Scalar.STRING
-        "Ljava/lang/Integer;" -> WireType.Scalar.INT
-        "Ljava/lang/Long;" -> WireType.Scalar.LONG
-        "Ljava/lang/Double;", "Ljava/lang/Float;", "Ljava/lang/Number;" -> WireType.Scalar.DOUBLE
-        recordType -> WireType.Record(emptyList())
-        listType -> WireType.ListOf(WireType.Dynamic)
-        else -> null
-    }
-
     // A record getter names its field by a constant and returns the field's type.
     private fun field(method: Method, at: Int, proto: String, result: Source, key: Key?, where: String): WireField? {
         val name = parameterTypes(proto).indices.filter { parameterTypes(proto)[it] == STRING }
@@ -124,7 +109,7 @@ internal class ViewValues(
         val type = when (val returned = proto.substringAfter(')')) {
             "Z" -> WireType.Scalar.BOOLEAN
             STRING -> WireType.Scalar.STRING
-            OBJECT, recordType, listType -> traced(method, at + 1, emptySet(), result, key, "$where.$name").let { if (returned == listType && it !is WireType.ListOf) WireType.ListOf(WireType.Dynamic) else it }
+            OBJECT, classes.record, classes.list -> traced(method, at + 1, emptySet(), result, key, "$where.$name").let { if (returned == classes.list && it !is WireType.ListOf) WireType.ListOf(WireType.Dynamic) else it }
             else -> number(proto) ?: return null
         }
         return WireField(name, ids[name] ?: -1, type, false)
@@ -134,8 +119,9 @@ internal class ViewValues(
     private fun element(method: Method, at: Int, proto: String, result: Source, key: Key?, where: String): WireType? {
         if ("I" !in parameterTypes(proto)) return null
         return when (proto.substringAfter(')')) {
+            "Z" -> WireType.Scalar.BOOLEAN
             STRING -> WireType.Scalar.STRING
-            recordType -> traced(method, at + 1, emptySet(), result, key, "$where[]").takeIf { it is WireType.Record } ?: WireType.Record(emptyList())
+            classes.record -> traced(method, at + 1, emptySet(), result, key, "$where[]").takeIf { it is WireType.Record } ?: WireType.Record(emptyList())
             else -> number(proto)
         }
     }
@@ -144,6 +130,13 @@ internal class ViewValues(
     private fun stored(field: FieldRef, where: String): List<WireType> {
         val reads = readers(field) ?: return emptyList()
         return once(field.toString()) { reads.flatMap { (method, at) -> uses(method, at + 1, emptySet(), Source.Result(at), null, where) } }
+    }
+
+    // A value put in a map under the prop's name is read wherever that name is looked up in the map.
+    private fun put(method: Method, at: Int, key: Key, where: String): List<WireType> {
+        val map = method.origins(at, method.instructions[at].invokeRegisters!!.first()).singleOrNull()
+            ?.let(method.instructions::get)?.takeIf { it.opcode == Opcode.IGET_OBJECT }?.fieldRef ?: return emptyList()
+        return kept(map, key.name).flatMap { (reader, get) -> uses(reader, get + 1, emptySet(), Source.Result(get + 1), null, where) }
     }
 
     // What a helper reads from the value it is handed as the call's register [position].

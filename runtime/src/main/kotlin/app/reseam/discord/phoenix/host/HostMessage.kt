@@ -25,8 +25,8 @@ open class HostMethod<T : HostCall>(val name: String, internal val view: (WireVa
 
 open class HostEventType<T : HostEvent>(val name: String, internal val view: (WireValue.Record, ByteArray) -> T)
 
-// The record a module answers a call with, by bridge field name.
-class HostReply internal constructor(internal val record: WireValue.Record) {
+// What a module answers a call with: a record, by bridge field name, and the bytes after it.
+class HostReply internal constructor(internal val record: WireValue.Record, val payload: ByteArray) {
     operator fun get(name: String): WireValue? = record.optional(name)
 
     operator fun set(name: String, value: WireValue?) = record.put(name, value)

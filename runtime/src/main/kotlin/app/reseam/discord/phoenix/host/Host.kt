@@ -111,10 +111,15 @@ object Host {
     fun reply(frame: ByteArray, reply: ByteArray?): ByteArray? {
         val hooked = replies[HostFrame.callMethod(frame)?.let(Phoenix.bridge::name)] ?: return reply
         val answer = reply?.let(HostFrame::parse) ?: return reply
-        val typed = hooked.view(HostFrame.parse(frame)!!)
-        val record = answer.record()
-        hooked.hooks.forEach { it(typed, HostReply(record)) }
-        return answer.with(record, answer.body).encode()
+        return try {
+            val typed = hooked.view(HostFrame.parse(frame)!!)
+            val record = answer.record()
+            hooked.hooks.forEach { it(typed, HostReply(record, answer.body)) }
+            if (record == answer.record()) reply else answer.with(record, answer.body).encode()
+        } catch (e: Exception) {
+            Log.w("Reseam", "phoenix host: a reply handler failed; passing the reply on unchanged", e)
+            reply
+        }
     }
 
     // Null when a taker took the event. Phoenix reads its queue in order, so events the handlers send

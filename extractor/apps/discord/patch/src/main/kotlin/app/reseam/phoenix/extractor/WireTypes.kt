@@ -60,13 +60,15 @@ internal class WireTypes(
 
     private fun read(method: Method, call: Int, where: String): WireType = when (method.instructions[call].methodRef!!.proto) {
         "()Ljava/lang/String;" -> WireType.Scalar.STRING
-        "()I" -> if (method.instructions[call].methodRef!!.name == bridge.intReader) WireType.Scalar.INT else bridge.fail(where, "it stores a tag or length")
+        "()I" -> if (method.instructions[call].methodRef!!.name in bridge.intReaders) WireType.Scalar.INT else bridge.fail(where, "it stores a tag or length")
         "()J" -> WireType.Scalar.LONG
         "()D" -> WireType.Scalar.DOUBLE
         "()Z" -> WireType.Scalar.BOOLEAN
         "($FUNCTION0)Ljava/util/ArrayList;" -> WireType.ListOf(element(method, call, where))
         "($FUNCTION0)Ljava/util/LinkedHashMap;" -> WireType.MapOf(element(method, call, where))
         "($FUNCTION0)Ljava/lang/Object;" -> element(method, call, where)
+        // The reader's own decoder of one kind of list, such as headers.
+        "()Ljava/util/ArrayList;" -> method.instructions[call].methodRef!!.let { helper(it.definingClass, it.name, it.proto, where) }
         else -> bridge.fail(where, "it reads with ${method.instructions[call].methodRef!!.proto}")
     }
 

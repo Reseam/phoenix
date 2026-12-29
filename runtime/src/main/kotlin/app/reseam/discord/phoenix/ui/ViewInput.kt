@@ -41,8 +41,9 @@ internal class ViewInput(private val tree: ViewTree) {
         val batch = EventBatch.parse(frame) ?: return frame
         val kept = batch.elements.filter { element ->
             val event = ViewEvent.parse(element) ?: return@filter true
-            val view = tree.nodes[event.node]?.let { View(tree, it) } ?: return@filter true
             val name = Phoenix.props.name(event.event)
+            if (name == "exitEnd") tree.exited(event.node)
+            val view = tree.nodes[event.node]?.let { View(tree, it) } ?: return@filter true
             listeners.filter { it.event == name && it.enabled() && it.match.matches(view) }.all { it.handler(view, event.value) }
         }
         return when (kept.size) {

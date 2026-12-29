@@ -33,7 +33,7 @@ internal class ViewProps(private val bridge: Bridge) {
     private val builder = structure.builder
     private val ids = structure.ids
 
-    private val values = ViewValues(bridge, structure.numberType, structure.recordType, structure.listType, ids)
+    private val values = ViewValues(bridge, structure.classes, ids)
 
     fun props(): List<ViewProp> = builder.methods.asSequence()
         .filter { parameterTypes(it.proto).let { params -> params.size == 2 && params[0] in setOf(STRING, ITERABLE) } }
@@ -109,7 +109,7 @@ internal class ViewProps(private val bridge: Bridge) {
                 "Ljava/lang/Boolean;" -> WireType.Scalar.BOOLEAN
                 STRING -> WireType.Scalar.STRING
                 // The number reader decoded it, so it is a number even where the lambda reads no width.
-                structure.numberType -> values.of(body.invoke, body.start, body.others, body.invoke.parameterRegister(1), key, where)
+                structure.classes.number -> values.of(body.invoke, body.start, body.others, body.invoke.parameterRegister(1), key, where)
                     .takeUnless { it == WireType.Dynamic } ?: WireType.Scalar.DOUBLE
                 else -> values.of(body.invoke, body.start, body.others, body.invoke.parameterRegister(1), key, where)
             }
