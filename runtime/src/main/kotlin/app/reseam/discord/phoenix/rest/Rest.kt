@@ -14,6 +14,8 @@ import java.net.URLEncoder
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -21,9 +23,13 @@ import org.json.JSONTokener
 private val API_URL = Regex("^(https://[^/]+/api(?:/v\\d+)?)/")
 private val PLACEHOLDER = Regex("\\{[^}]+\\}")
 private const val CONTENT_TYPE = "Content-Type"
+private const val TOO_MANY_REQUESTS = 429
 
 // A response without content, such as a 204, reads as JSON null.
 private fun json(payload: ByteArray): Any = if (payload.isEmpty()) JSONObject.NULL else JSONTokener(String(payload, Charsets.UTF_8)).nextValue()
+
+private val Http.retryAfterMs: Long?
+    get() = if (status == TOO_MANY_REQUESTS) (json(payload) as? JSONObject)?.run { (getDouble("retry_after") * 1000).toLong() } else null
 
 private class Template(val key: String) {
     val method = key.substringBefore(' ')
@@ -49,6 +55,7 @@ object Rest {
     private val templates by lazy { ROUTE_TEMPLATES.map(::Template) }
 
     private val awaiting = ConcurrentHashMap<Int, Awaited>()
+    private val retries by lazy { Executors.newSingleThreadScheduledExecutor { Thread(it, "Reseam-Rest").apply { isDaemon = true } } }
 
     // Discord's own API base and headers, from the last API request it sent.
     @Volatile private var api: Pair<String, List<Pair<String, String>>>? = null
@@ -106,7 +113,7 @@ object Rest {
             listOfNotNull((CONTENT_TYPE to "application/json").takeIf { body != null })
         val payload = body?.json?.toString()?.toByteArray() ?: ByteArray(0)
         val response = CompletableFuture<RestResponse<R>>()
-        Host.request(Networking.Request, Http, Http::id, { id -> Networking.Request(id, route.method, url, headers, payload = payload) }) { http ->
+        exchange({ id -> Networking.Request(id, route.method, url, headers, payload = payload) }) { http ->
             if (http.error == null && http.status in 200..299) {
                 response.complete(RestResponse(http.status, json(http.payload), route.read))
             } else {
@@ -114,6 +121,14 @@ object Rest {
             }
         }
         return response
+    }
+
+    // Sends a request again when Discord gets too many at once, after the wait Discord asks for.
+    private fun exchange(request: (id: Int) -> Networking.Request, answered: (Http) -> Unit) {
+        Host.request(Networking.Request, Http, Http::id, request) { http ->
+            val wait = http.retryAfterMs
+            if (wait == null) answered(http) else retries.schedule({ exchange(request, answered) }, wait, TimeUnit.MILLISECONDS)
+        }
     }
 
     internal fun install() {

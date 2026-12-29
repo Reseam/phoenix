@@ -14,6 +14,8 @@ import app.reseam.discord.phoenix.rest.ListMessages
 import app.reseam.discord.phoenix.rest.ModifyUserSettingsProto
 import app.reseam.discord.phoenix.rest.Rest
 import app.reseam.discord.phoenix.rest.TriggerTypingIndicator
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,7 +27,7 @@ import org.json.JSONObject
 
 class RestTest {
     private val sent = mutableListOf<ByteArray>()
-    private val called = mutableListOf<ByteArray>()
+    private val called = LinkedBlockingQueue<ByteArray>()
 
     @BeforeTest
     fun install() {
@@ -44,6 +46,15 @@ class RestTest {
         WireValue.Record(linkedMapOf(417 to wire(5), 421 to wire(method), 422 to wire(url), 423 to wire(headers) { wire(it, ::wire, ::wire) })),
         body.toByteArray(),
     ).encode()
+
+    private fun ownRequest(): Networking.Request {
+        val call = HostFrame.parse(called.poll(5, TimeUnit.SECONDS)!!)!!
+        assertEquals(2 to 168, call.module to call.method)
+        return Networking.Request(call.record(), call.body)
+    }
+
+    private fun answer(request: Networking.Request, status: Int, body: String = "") =
+        Host.deliver(HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(request.id), 430 to wire(status))), body.toByteArray()).encode())
 
     @Test
     fun `a handler reads path parameters and edits the JSON body`() {
@@ -117,14 +128,25 @@ class RestTest {
 
         val guild = Rest.get(GetGuild, "42", query = mapOf("with_counts" to "true"))
 
-        val call = HostFrame.parse(called.single())!!
-        assertEquals(2 to 168, call.module to call.method)
-        val own = Networking.Request(call.record(), call.body)
+        val own = ownRequest()
         assertEquals("https://discord.com/api/v9/guilds/42?with_counts=true", own.url)
         assertEquals(auth, own.headers)
 
-        val reply = HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(own.id), 430 to wire(200))), """{"owner_id":"7"}""".toByteArray())
-        assertNull(Host.deliver(reply.encode()))
+        assertNull(answer(own, 200, """{"owner_id":"7"}"""))
+        assertEquals("7", guild.get().body.ownerId)
+    }
+
+    @Test
+    fun `a request of our own that Discord refuses for now is sent again`() {
+        Host.invoke(request("GET", "https://discord.com/api/v9/users/@me"))
+        val guild = Rest.get(GetGuild, "42")
+
+        val refused = ownRequest()
+        answer(refused, 429, """{"message":"You are being rate limited.","retry_after":0.05,"global":false}""")
+        val again = ownRequest()
+        assertEquals(refused.url, again.url)
+        answer(again, 200, """{"owner_id":"7"}""")
+
         assertEquals("7", guild.get().body.ownerId)
     }
 
@@ -134,10 +156,10 @@ class RestTest {
 
         val deleted = Rest.send(DeleteMessage, "7", "9")
 
-        val own = HostFrame.parse(called.single())!!.let { Networking.Request(it.record(), it.body) }
+        val own = ownRequest()
         assertEquals("DELETE" to "https://discord.com/api/v9/channels/7/messages/9", own.method to own.url)
         assertEquals(listOf("Authorization" to "token"), own.headers)
-        assertNull(Host.deliver(HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(own.id), 430 to wire(204))), ByteArray(0)).encode()))
+        assertNull(answer(own, 204))
         assertEquals(204, deleted.get().status)
     }
 
@@ -147,13 +169,12 @@ class RestTest {
 
         val settings = Rest.send(ModifyUserSettingsProto, ModifyUserSettingsProto.Body().apply { settings = "CgA=" }, "2")
 
-        val own = HostFrame.parse(called.single())!!.let { Networking.Request(it.record(), it.body) }
+        val own = ownRequest()
         assertEquals("PATCH" to "https://discord.com/api/v9/users/@me/settings-proto/2", own.method to own.url)
         assertEquals(listOf("Authorization" to "token", "Content-Type" to "application/json"), own.headers)
         assertEquals("""{"settings":"CgA="}""", String(own.payload))
 
-        val reply = HostFrame(EVENT, 0, 52, 0, WireValue.Record(linkedMapOf(417 to wire(own.id), 430 to wire(200))), """{"settings":"CgA="}""".toByteArray())
-        assertNull(Host.deliver(reply.encode()))
+        assertNull(answer(own, 200, """{"settings":"CgA="}"""))
         assertEquals("CgA=", settings.get().body.settings)
     }
 }
